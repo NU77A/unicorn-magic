@@ -1,7 +1,7 @@
 // Keeps Unicorn Magic working with no internet.
 // The game is served from the tablet's own copy; when online, a fresh copy is fetched
 // quietly in the background and used the next time the game is opened.
-const CACHE = 'unicorn-magic-v2';
+const CACHE = 'unicorn-magic-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

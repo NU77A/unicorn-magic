@@ -7,7 +7,11 @@ A cosy unicorn-making game for young children, built from Magic Cauldron. It has
 - **Village:** unicorns play with the treasures they found. Unicorns with a stable room are in the village too.
 - **Stable:** a bird's-eye barn. Walk around by tapping or with the arrows, give unicorns a room, and fill their food boxes. More rooms open as the collection grows.
 - **Close-up:** tap a unicorn in the stable to pat it, brush its mane and tail, feed it, give it a bow and tap its horn for magic. 🔄 swaps it for another unicorn; 🚪 (tap twice) empties the room. Otherwise unicorns stay in their rooms.
-- **Riding ring:** go out through the stable's right-hand door, or tap 🏇 (ride) or 🪢 (lead) in the close-up. Ride round the ring and over the jumps, or walk the unicorn on a lead. The gate at the top is closed for now; it will lead to the open world.
+- **Riding ring:** go out through the stable's right-hand door, or tap 🏇 (ride) or 🪢 (lead) in the close-up. Ride round the ring and over the jumps, or walk the unicorn on a lead. The gate at the top leads out to the big wide world.
+- **Big wide world:** 10 areas in a line, each leading on to the next: 🌼 Flower Meadow (catch butterflies), 🏞️ Sparkly Creek (swim, catch jumping fish), 🏖️ Sunny Beach (splash in the waves), 🌈 Rainbow Bridge (walk across a musical rainbow), ☁️ Cloud Land (bouncy clouds), 🍄 Mushroom Forest (make mushrooms glow), 🍭 Candy Hills (collect sweets), 🪷 Fairy Pond (hop across lily pads to the fairy), ❄️ Snowy Valley (slide on ice, find presents) and 💎 Crystal Cave (play the crystals' music, then a big finale).
+  - Each area has one goal, shown at the top (tap it to hear it again). Finishing it finds a friend, who moves to the village, and opens the signpost to the next area.
+  - Signposts show a picture of where they go; a 🔒 means "finish this area first".
+  - 🗺️ jumps to any area that's open. The barn button goes straight back to the stable.
 
 Progress is saved separately from Magic Cauldron's, so the two games never mix.
 
