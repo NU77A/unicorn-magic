@@ -321,9 +321,23 @@
   .arUni.ride{width:12.5%}
   .arUni.walk .pb{animation:hop .42s ease-in-out infinite}
   .arUni.ride.walk .pb{animation:gallop .3s ease-in-out infinite}
-  .arUni svg *{pointer-events:visiblePainted}
   @keyframes gallop{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-2vmin) rotate(-3deg)}60%{transform:translateY(-.6vmin) rotate(2deg)}}
   .arSign{position:absolute;transform:translate(-50%,-50%);font-size:4vmin;background:#fffbe8;border-radius:2vmin;padding:.4vmin 1.4vmin;white-space:nowrap;box-shadow:0 .5vmin 0 #0003;z-index:5;cursor:pointer}
+  .arDark{position:absolute;inset:0;z-index:1950;pointer-events:none}
+  .arItem.tile{transform:translate(-50%,-50%);border-radius:.8vmin;background:#ffffff40;border:.3vmin solid #ffffffa0;box-sizing:border-box}
+  .arItem.tile.lit{background:var(--tc);box-shadow:0 0 2.5vmin var(--tc)}
+  .pixie{filter:drop-shadow(0 0 1.5vmin #fff59a) drop-shadow(0 0 3vmin #ff9ad5)}
+  .fstar{filter:drop-shadow(0 0 1.5vmin #fff59a)}
+  .ghosty{opacity:.85;animation:fairy 2.2s ease-in-out infinite}
+  .arItem.pump .face{opacity:0;transition:opacity .3s}
+  .arItem.pump.lit .face{opacity:1}
+  .arItem.pump.lit svg{filter:drop-shadow(0 0 1.6vmin #ffb030)}
+  .cstar{opacity:.45;filter:grayscale(.6)}
+  .cstar.lit{opacity:1;filter:drop-shadow(0 0 1.4vmin #fff59a)}
+  .arLines{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+  .arLines.done{filter:drop-shadow(0 0 1vmin #ff7ab8)}
+  .blink{animation:blinkE 4s infinite}
+  @keyframes blinkE{0%,92%,100%{opacity:1}95%{opacity:0}}
   .arSign svg{vertical-align:-.15em}
   .arSign.locked{background:#e6dccb}
   #arMap{transition:opacity .28s}
@@ -642,7 +656,9 @@ const PLACES = [
 const ALL_TR = PLACES.flatMap(p => p.tr);
 /* Friends found out in the big wide world (one per area, in the order the areas open); they move to the village too */
 const WORLD_TR = [TR('🐝','bee','flutter'), TR('🐸','frog','buddy'), TR('🦭','seal','buddy'), TR('🌟','shooting star','flutter'), TR('🐑','sheep','buddy'),
-  TR('🦔','hedgehog','buddy'), TR('🧸','teddy bear','buddy'), TR('🦆','duck','buddy'), TR('🦌','reindeer','buddy'), TR('🐉','dragon','buddy')];
+  TR('🦔','hedgehog','buddy'), TR('🧸','teddy bear','buddy'), TR('🦆','duck','buddy'), TR('🦌','reindeer','buddy'), TR('🐉','dragon','buddy'),
+  TR('🐇','bunny','buddy'), TR('🦢','swan','buddy'), TR('🐩','poodle','buddy'), TR('🦊','fox','buddy'), TR('🦇','bat','flutter'),
+  TR('👻','ghost','flutter'), TR('🐈','cat','buddy'), TR('🦕','dinosaur','buddy'), TR('🐙','octopus','buddy'), TR('🕊️','dove','flutter')];
 const trIcon = t => t.svg || t.id;
 const withA = w => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 
@@ -2346,7 +2362,8 @@ const RING = {x: 88, y: 56, rx: 62, ry: 36};
 const GATE = {x: 88, y: RING.y - RING.ry};       // in the fence at the top of the ring: the way out to the world
 const JUMPS = [{x: 62, y: 74}, {x: 116, y: 40}];
 const ringN = (x, y) => ((x - RING.x) / RING.rx) ** 2 + ((y - RING.y) / RING.ry) ** 2;
-const WORLD = ['meadow', 'creek', 'beach', 'rainbow', 'clouds', 'mushroom', 'candy', 'pond', 'snow', 'crystal'];   // the order areas open in
+const WORLD = ['meadow', 'creek', 'beach', 'rainbow', 'clouds', 'mushroom', 'candy', 'pond', 'snow', 'crystal',
+  'glade', 'garden', 'ballroom', 'starlake', 'spooky', 'pumpkin', 'haunted', 'volcano', 'lagoon', 'palace'];   // the order areas open in
 const areaOpen = id => id === 'ring' || WORLD.indexOf(id) === 0 || !!save.world.done[WORLD[WORLD.indexOf(id) - 1]];
 const RIDER = `<g class="rider">
   <ellipse cx="94" cy="98" rx="22" ry="8" fill="#ff7ab8" stroke="#b8245a" stroke-width="2.5"/>
@@ -2362,6 +2379,7 @@ const NOTES = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
 Object.assign(sfx, {
   clop:   hi => tone(hi ? 1500 : 1100, .035, 'square', .035, 650),
   splash: () => { tone(500, .3, 'sine', .07, 90); tone(1500, .12, 'triangle', .03, 700, .04); tone(1100, .12, 'triangle', .03, 500, .12); },
+  boo:    () => { tone(330, .5, 'sine', .09, 160); tone(250, .6, 'triangle', .05, 120, .12); },
   note:   i => { const f = NOTES[((i % NOTES.length) + NOTES.length) % NOTES.length]; tone(f, .5, 'triangle', .12); tone(f * 2, .3, 'sine', .04); },
 });
 if (!save.world) save.world = {done: {}, seen: {}};
@@ -2397,7 +2415,7 @@ function wItem(o) {
   const el = document.createElement('div'); el.className = 'arItem' + (o.cls ? ' ' + o.cls : ''); el.innerHTML = o.html || '';
   if (o.size) el.style.fontSize = o.size;
   if (o.w) el.style.width = o.w;
-  if (o.tap) el.addEventListener('pointerdown', e => { e.stopPropagation(); initAudio(); if (!o.off) o.hit(o, true); });
+  if (o.tap) el.addEventListener('pointerdown', e => { e.stopPropagation(); initAudio(); if (o.off || !ar) return; sfx.tap(); ar.chase = o; ar.target = [o.x, o.y]; arPointer = null; });
   else el.style.pointerEvents = 'none';
   o.el = el; $('#arLayer').append(el); wPlace(o); ar.items.push(o);
   return o;
@@ -2462,6 +2480,8 @@ function wSigns() {
 }
 
 /* ---- The areas ---- */
+const sideOf = e => e.point ? null : e.x < 10 ? 'L' : e.x > 150 ? 'R' : e.y > 90 ? 'B' : 'T';
+const atExit = (e, P) => { const sd = sideOf(e); return sd === 'L' ? P.x <= 8 : sd === 'R' ? P.x >= 152 : sd === 'B' ? P.y >= 93 : sd === 'T' ? P.y <= 24 : Math.hypot(P.x - e.x, P.y - e.y) < (e.r || 6.5); };
 const SIDE = (back, fwd, y = 60) => [{to: back, x: 3, y, inX: 18, inY: y}, ...(fwd ? [{to: fwd, x: 157, y, inX: 142, inY: y}] : [])];
 const MEADOW_T = [[22, 42, 8], [134, 34, 8], [34, 92, 7], [130, 92, 7]];
 const CREEK_T = [[22, 36, 7], [136, 32, 7], [30, 94, 6], [140, 92, 7]];
@@ -2473,7 +2493,8 @@ const onBow = (x, y) => Math.abs(Math.hypot(x - RB.x, y - RB.y) - RB.r) < 6;
 const SHROOM_T = [[16, 32, 8], [46, 28, 7], [112, 28, 7], [146, 34, 8], [20, 96, 7], [146, 96, 7], [80, 98, 6]];
 const CANDY_T = [[24, 36, 5], [60, 30, 5], [104, 32, 5], [140, 38, 5], [30, 94, 5], [130, 95, 5]];
 const POND = {x: 80, y: 62, rx: 50, ry: 26}, ISLE = {x: 80, y: 62, r: 10};
-const PADS = [[36, 64], [46, 58], [56, 65], [66, 59], [94, 65], [104, 59], [114, 65], [124, 60]];
+const PADS = [[34, 62], [43, 58], [52, 65], [61, 59], [70, 64], [90, 60], [99, 65], [108, 58], [117, 64], [126, 60]];
+const onPadPath = (x, y) => Math.abs(y - 62) <= 8;            // the whole stepping-stone strip is walkable
 const pondN = (x, y) => ((x - POND.x) / POND.rx) ** 2 + ((y - POND.y) / POND.ry) ** 2;
 const onPad = (x, y) => PADS.findIndex(([px, py]) => Math.hypot(x - px, (y - py) * 1.3) < 7);
 const POND_T = [[20, 32, 7], [140, 32, 7], [24, 96, 6], [136, 96, 6]];
@@ -2483,6 +2504,47 @@ const onIceAt = (x, y) => ((x - ICE.x) / ICE.rx) ** 2 + ((y - ICE.y) / ICE.ry) *
 const CAVE_R = [[20, 32, 8], [140, 32, 8], [22, 96, 7], [138, 96, 7], [80, 28, 7]];
 const CRYSTAL_C = ['#ff6b6b', '#ffa53b', '#ffd84a', '#5fe38a', '#4fc3ff', '#6a8bff', '#b18cff', '#ff7ab8'];
 const LIT_C = ['#ff5a8a', '#ffb13b', '#ffe04a', '#5fe38a', '#4fd8ff', '#c47aff'];
+const GLADE_T = [[24, 40, 6], [136, 36, 6], [30, 92, 6], [132, 92, 6]];
+const wToad = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .3}" fill="#0002"/><rect x="${f1(x - r * .45)}" y="${f1(y - r * 1.3)}" width="${f1(r * .9)}" height="${f1(r * 1.3)}" rx="1" fill="#fff3dc" stroke="#b89a70" stroke-width=".5"/>
+  <rect x="${f1(x - r * .15)}" y="${f1(y - r * .65)}" width="${f1(r * .3)}" height="${f1(r * .65)}" rx="1" fill="#8a5a2b"/><circle cx="${f1(x + r * .25)}" cy="${f1(y - r * .9)}" r="${f1(r * .12)}" fill="#ffe14a"/>
+  <path d="M${f1(x - r * 1.2)},${f1(y - r * 1.2)} Q${x},${f1(y - r * 2.8)} ${f1(x + r * 1.2)},${f1(y - r * 1.2)} Z" fill="#ff5a6e" stroke="#b8243a" stroke-width=".5"/>
+  <g fill="#fff"><circle cx="${f1(x - r * .5)}" cy="${f1(y - r * 1.6)}" r="${f1(r * .18)}"/><circle cx="${f1(x + r * .4)}" cy="${f1(y - r * 1.9)}" r="${f1(r * .15)}"/><circle cx="${f1(x + r * .1)}" cy="${f1(y - r * 1.45)}" r="${f1(r * .12)}"/></g>`;
+const GARDEN_B = [[30, 46, 5], [50, 46, 5], [110, 46, 5], [130, 46, 5], [30, 84, 5], [50, 84, 5], [110, 84, 5], [130, 84, 5]];
+const wCastle = (cx, by) => `<g stroke="#b8245a" stroke-width=".6"><rect x="${cx - 34}" y="8" width="68" height="${by - 8}" fill="#ffd1ec"/>
+  <rect x="${cx - 40}" y="2" width="10" height="${by - 2}" fill="#ffc0e0"/><rect x="${cx + 30}" y="2" width="10" height="${by - 2}" fill="#ffc0e0"/><rect x="${cx - 7}" y="-2" width="14" height="${by + 2}" fill="#ffc0e0"/></g>
+  <g fill="#b04aa0"><path d="M${cx - 41},2 L${cx - 35},-8 L${cx - 29},2Z M${cx + 29},2 L${cx + 35},-8 L${cx + 41},2Z M${cx - 8},-2 L${cx},-14 L${cx + 8},-2Z"/></g>
+  <path d="M${cx - 5},${by} V${by - 9} Q${cx},${by - 14} ${cx + 5},${by - 9} V${by}Z" fill="#8a4a2a"/><g fill="#9edcff"><rect x="${cx - 24}" y="14" width="5" height="7" rx="2.5"/><rect x="${cx + 19}" y="14" width="5" height="7" rx="2.5"/></g>`;
+const LAKE = {x: 80, y: 66, rx: 36, ry: 16};
+const lakeN = (x, y) => ((x - LAKE.x) / LAKE.rx) ** 2 + ((y - LAKE.y) / LAKE.ry) ** 2;
+const STAR_T = [[22, 60, 6], [140, 62, 6], [24, 95, 5], [136, 95, 5]];
+const SPOOKY_T = [[20, 36, 7], [50, 30, 6], [84, 34, 7], [118, 30, 6], [146, 38, 7], [34, 64, 6], [70, 62, 6], [104, 66, 6], [128, 64, 6], [22, 94, 6], [56, 92, 6], [96, 94, 6], [132, 94, 6]];
+const wDead = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r * .8}" ry="${r * .25}" fill="#0003"/><path d="M${x},${y} L${x},${f1(y - r * 2)} M${x},${f1(y - r * 1.2)} L${f1(x - r * .8)},${f1(y - r * 2)} M${x},${f1(y - r * 1.5)} L${f1(x + r * .9)},${f1(y - r * 2.3)} M${f1(x - r * .4)},${f1(y - r * 1.6)} L${f1(x - r * .6)},${f1(y - r * 2.5)}" stroke="#1a1020" stroke-width="${f1(r * .25)}" stroke-linecap="round" fill="none"/>`;
+const PUMP_T = [[20, 42, 5], [146, 42, 5], [24, 95, 5], [140, 96, 5]];
+const PUMPKIN_SVG = `<svg viewBox="0 0 40 36"><path d="M20,9 q-2,-6 2,-8" stroke="#3a7a2a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="12" cy="22" rx="9" ry="12" fill="#ff8a1a" stroke="#b85a00" stroke-width="1.2"/><ellipse cx="28" cy="22" rx="9" ry="12" fill="#ff8a1a" stroke="#b85a00" stroke-width="1.2"/>
+  <ellipse cx="20" cy="22" rx="9" ry="13" fill="#ffa33a" stroke="#b85a00" stroke-width="1.2"/><g class="face" fill="#ffe14a"><path d="M11,18 l4,-4 l4,4 Z M21,18 l4,-4 l4,4 Z"/><path d="M10,25 Q20,34 30,25 L26,27 L23,25 L20,28 L17,25 L14,27 Z"/></g></svg>`;
+const HAUNT_T = [[22, 46, 5], [150, 50, 5], [20, 95, 5], [60, 66, 5], [104, 68, 5], [146, 95, 5]];
+const lava1 = y => 62 + 4 * Math.sin(y / 8), lava2 = y => 108 + 4 * Math.sin(y / 9 + 1), BRIDGE = [43, 77];
+const inLava = (x, y) => [lava1, lava2].some((lx, i) => Math.abs(x - lx(y)) < 6.5 && Math.abs(y - BRIDGE[i]) > 4.5);
+const VOLC_R = [[24, 42, 4], [146, 36, 4], [30, 92, 4], [140, 94, 4]];
+const HEART = [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const t = k / 8 * Math.PI * 2, x = 16 * Math.sin(t) ** 3, y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t); return [80 + x * 2.6, 64 - y * 1.7]; });
+function drawHeart(A) {
+  const st = A.stars || [], all = st.length > 0 && st.every(o => o.lit);
+  A.lines.innerHTML = st.map((o, i) => { const q = st[(i + 1) % st.length];
+    return o.lit && q.lit ? `<line x1="${f1(o.x)}" y1="${f1(o.y - 2.5)}" x2="${f1(q.x)}" y2="${f1(q.y - 2.5)}" stroke="${all ? '#ff7ab8' : '#fff6c8'}" stroke-width="${all ? 1.3 : .6}" stroke-linecap="round"/>` : ''; }).join('');
+  A.lines.classList.toggle('done', all);
+}
+function catchPixie(o) {
+  if (o.off) return;
+  o.off = true; sfx.magic(); wBurst(o.x, o.y - 6, ['✨', '🧚', '💖'], 4);
+  if (!save.world.done.glade) say(rand(['You caught the fairy light!', 'Whoosh! Follow me!', 'Hee hee, catch me again!']));
+  wProgress();
+  o.el.animate([{opacity: 1}, {opacity: 0}], {duration: 300, fill: 'forwards'});
+  setTimeout(() => {
+    if (!ar || ar.area !== AREA.glade) return;
+    const P = ar.me, [x, y] = wSpot((x, y) => AREA.glade.ok(x, y) && Math.hypot(x - P.x, y - P.y) > 45);
+    o.ax = x; o.ay = y; o.x = x; o.y = y; wPlace(o); o.el.animate([{opacity: 0}, {opacity: 1}], {duration: 400, fill: 'forwards'}); o.off = false;
+  }, 700);
+}
 
 function ringBG() {
   let s = `<rect width="160" height="100" fill="#6cc05a"/>`;
@@ -2529,8 +2591,8 @@ const AREA = {
   ring: {e: '🏇', n: 'Riding Ring', bgc: '#5aa84a',
     draw: () => ({bg: ringBG(), front: arFence(true)}),
     ok: (x, y) => ringN(x, y) <= .86 || (x >= 10.5 && x <= 40 && Math.abs(y - RING.y) <= 4.5) || (Math.abs(x - GATE.x) <= 4 && y >= GATE.y - 8 && y <= GATE.y + 6),
-    exits: [{to: 'stable', x: 11, y: RING.y, r: 5, inX: 27, inY: RING.y, sx: 20, sy: RING.y - 12},
-            {to: 'meadow', x: GATE.x, y: GATE.y - 5, r: 4, inX: GATE.x, inY: GATE.y + 12, sx: GATE.x, sy: GATE.y - 11}],
+    exits: [{to: 'stable', point: true, x: 11, y: RING.y, r: 5, inX: 30, inY: RING.y, sx: 20, sy: RING.y - 12},
+            {to: 'meadow', point: true, x: GATE.x, y: GATE.y - 5, r: 5, inX: GATE.x, inY: GATE.y + 12, sx: GATE.x, sy: GATE.y - 11}],
     tick: (A, dt, moved) => {
       if (ar.mode !== 'ride' || !ar.k) return;
       ar.jump -= dt;
@@ -2568,14 +2630,14 @@ const AREA = {
     },
     ok: (x, y) => inB(x, y) && clearOf(blocks(CREEK_T))(x, y),
     exits: SIDE('meadow', 'beach'),
-    setup: A => { A.fish = wItem({x: 80, y: 60, html: '🐟', size: '6vmin', tap: true, touch: true, r: 7, off: true, hit: catchFish}); A.fish.el.style.opacity = 0; A.fishT = 1.2; },
+    setup: A => { A.fish = wItem({x: 80, y: 60, html: '🐟', size: '6vmin', tap: true, touch: true, r: 8, off: true, hit: catchFish}); A.fish.el.style.opacity = 0; A.fishT = 1.2; },
     tick: (A, dt) => {
       const o = A.fish; if (!o) return;
       if (o.off) {
         if ((A.fishT -= dt) <= 0) {
-          o.y = 28 + Math.random() * 64; o.x = creekX(o.y) + (Math.random() - .5) * 12; wPlace(o); o.off = false; o.life = 1.6; sfx.splash();
+          o.y = 28 + Math.random() * 64; o.x = creekX(o.y) + (Math.random() - .5) * 12; wPlace(o); o.off = false; o.life = 3.2; sfx.splash();
           o.anim = o.el.animate([{transform: `${BASE_T} rotate(-40deg)`, opacity: 0}, {transform: `${BASE_T} translateY(-6vmin) rotate(-10deg)`, opacity: 1, offset: .3},
-            {transform: `${BASE_T} translateY(-7vmin) rotate(15deg)`, opacity: 1, offset: .7}, {transform: `${BASE_T} rotate(45deg)`, opacity: 0}], {duration: 1600});
+            {transform: `${BASE_T} translateY(-1vmin) rotate(25deg)`, opacity: 1, offset: .5}, {transform: `${BASE_T} translateY(-6vmin) rotate(-10deg)`, opacity: 1, offset: .75}, {transform: `${BASE_T} rotate(45deg)`, opacity: 0}], {duration: 3200});
         }
       } else if ((o.life -= dt) <= 0) { o.off = true; A.fishT = .8 + Math.random() * 1.4; }
     }},
@@ -2593,7 +2655,7 @@ const AREA = {
     exits: SIDE('creek', 'rainbow', 46),
     setup: A => {
       const sea = document.createElement('div'); sea.className = 'arSea'; $('#arLayer').append(sea); A.sea = sea;
-      [[40, 52], [76, 48], [134, 56], [24, 58]].forEach(([x, y], i) => wItem({x, y, html: ['🐚', '⭐', '🐚', '🦀'][i], size: '4.5vmin', tap: true, hit: o => { sfx.squeak(); wBounce(o); arHeart(o.x, o.y - 5); }}));
+      [[40, 52], [76, 48], [134, 56], [24, 58]].forEach(([x, y], i) => wItem({x, y, html: ['🐚', '⭐', '🐚', '🦀'][i], size: '4.5vmin', tap: true, touch: true, r: 4, cool: 0, hit: o => { if (o.cool > Date.now()) return; o.cool = Date.now() + 2000; sfx.squeak(); wBounce(o); arHeart(o.x, o.y - 5); }}));
       A.splashAt = 0;
     },
     tick: A => { if (A.sea) A.sea.style.top = (beachShore() / AH * 100) + '%'; },
@@ -2672,7 +2734,7 @@ const AREA = {
       s += PADS.map(([x, y], i) => `<path d="M${x},${y} L${x + 5.5},${y - 1.2} A5.5,4 0 1 1 ${x + 5.5},${y + 1.2} Z" fill="#5fbf4a" stroke="#2e7d32" stroke-width=".6"/>${i % 3 === 1 ? flower(x - 2, y - 1, '#ff9ad5') : ''}`).join('');
       return {bg: s + POND_T.map(t => wTree(...t)).join('')};
     },
-    ok: (x, y) => inB(x, y) && clearOf(blocks(POND_T))(x, y) && (pondN(x, y) > 1 || onPad(x, y) >= 0 || Math.hypot(x - ISLE.x, (y - ISLE.y) * 1.3) < ISLE.r + 1),
+    ok: (x, y) => inB(x, y) && clearOf(blocks(POND_T))(x, y) && (pondN(x, y) > 1 || onPadPath(x, y) || Math.hypot(x - ISLE.x, (y - ISLE.y) * 1.3) < ISLE.r + 1),
     exits: SIDE('candy', 'snow'),
     setup: A => { A.pad = -1; wItem({x: ISLE.x, y: ISLE.y - 1, html: '🧚', size: '7vmin', cls: 'floatyItem', tap: true, touch: true, r: 8, cool: 0, hit: o => {
       if (o.cool > Date.now()) return; o.cool = Date.now() + 2500;
@@ -2706,12 +2768,233 @@ const AREA = {
       return {bg: s};
     },
     ok: (x, y) => inB(x, y) && clearOf(blocks(CAVE_R))(x, y),
-    exits: SIDE('snow', null),
+    exits: SIDE('snow', 'glade'),
     setup: A => CRYSTAL_C.forEach((c, i) => wItem({x: 30 + i * 14.3, y: 72 - Math.sin(i / 7 * Math.PI) * 22, i, html: CRYSTAL(c), w: '5%', cls: 'crystal', touch: true, tap: true, r: 6, cool: 0, hit: o => {
       if (o.cool > Date.now()) return; o.cool = Date.now() + 700;
       sfx.note(o.i); wBounce(o); arHeart(o.x, o.y - 10, rand(['✨', '🎵', '🎶']));
       if (!o.lit) { o.lit = true; o.el.classList.add('lit'); wProgress(); }
     }}))},
+  /* ======== Areas 11-20: fairy, princess, spooky, and beyond ======== */
+  glade: {e: '🧚', n: 'Fairy Glade', bgc: '#3f7a5a', friend: WORLD_TR[10],
+    goal: {n: 6, icon: '✨', hint: 'Follow the fairy light! Catch it 6 times!'},
+    draw: () => {
+      let s = `<rect width="160" height="100" fill="#5aa86a"/>` + wDots(1100, 200, () => true, (x, y, i) => i % 4 ? tuft(x, y, '#3f8a50') : flower(x, y, ['#ffd1ec', '#c8b6ff', '#fff59a', '#a8f0ff'][(i / 4) % 4]));
+      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; s += `<circle cx="${f1(80 + Math.cos(a) * 14)}" cy="${f1(64 + Math.sin(a) * 8)}" r="1.6" fill="#ff7ab8"/>`; }
+      s += wDots(1300, 30, () => true, (x, y, i) => `<circle class="ffly" cx="${f1(x)}" cy="${f1(y)}" r=".7" fill="#fff59a" style="animation-delay:-${(i % 7) * .4}s"/>`);
+      return {bg: s + GLADE_T.map(t => wToad(...t)).join('')};
+    },
+    ok: (x, y) => inB(x, y) && clearOf(blocks(GLADE_T))(x, y),
+    exits: SIDE('crystal', 'garden'),
+    setup: A => { const [x, y] = wSpot((x, y) => AREA.glade.ok(x, y) && x > 50); A.pix = wItem({x, y, ax: x, ay: y, html: '✨', size: '7vmin', cls: 'pixie', tap: true, touch: true, r: 7, z: 1900, hit: catchPixie}); },
+    tick: A => { const o = A.pix; if (!o || o.off) return; o.x = o.ax + Math.sin(ar.t * 2.3) * 3; o.y = o.ay + Math.cos(ar.t * 1.7) * 2; wPlace(o); }},
+
+  garden: {e: '👑', n: 'Princess Garden', bgc: '#6cbf72', friend: WORLD_TR[11],
+    goal: {n: 5, icon: '👑', hint: 'Get ready for the royal ball! Find the crown, ring, shoes, mirror and rose!'},
+    draw: () => {
+      let s = `<rect width="160" height="100" fill="#7fd07a"/><path d="M0,62 H160 M80,34 V100" stroke="#f3e2c0" stroke-width="7"/>` + wDots(1400, 120, (x, y) => y > 34, (x, y, i) => i % 3 ? tuft(x, y) : flower(x, y, '#ff7ab8'));
+      s += wCastle(80, 32);
+      s += `<ellipse cx="80" cy="66" rx="11" ry="6" fill="#bfe8ff" stroke="#fff" stroke-width="1.5"/><ellipse cx="80" cy="63" rx="3" ry="2" fill="#fff"/><path d="M80,62 Q76,54 72,60 M80,62 Q84,54 88,60 M80,62 V55" stroke="#a8e6ff" stroke-width="1" fill="none"/>`;
+      s += GARDEN_B.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .35}" fill="#0002"/><circle cx="${x}" cy="${y - r * .7}" r="${r}" fill="#3f9a4a"/>${flower(x - 2, y - r, '#ff4f8b')}${flower(x + 2, y - r * .4, '#ff4f8b')}`).join('');
+      return {bg: s};
+    },
+    ok: (x, y) => inB(x, y) && y >= 36 && clearOf(GARDEN_B.map(([x, y, r]) => [x, y - r * .5, r]))(x, y) && Math.hypot(x - 80, (y - 66) * 1.6) > 12,
+    exits: SIDE('glade', 'ballroom'),
+    setup: A => [['👑', 30, 70], ['💍', 40, 40], ['👠', 128, 72], ['🪞', 112, 92], ['🌹', 136, 40]].forEach(([e, x, y]) =>
+      wItem({x, y, html: e, size: '6vmin', tap: true, touch: true, r: 5.5, hit: o => { sfx.magic(); wBurst(o.x, o.y - 6, ['✨', '💖', '👑'], 3); say(rand(['So sparkly!', 'Fit for a princess!', 'Ooh, pretty!'])); wGone(o); wProgress(); }}))},
+
+  ballroom: {e: '💃', n: 'Royal Ballroom', bgc: '#7a3a6a', friend: WORLD_TR[12],
+    goal: {n: 12, icon: '💡', hint: 'Dance on every square of the magic dance floor!'},
+    draw: () => {
+      let s = `<rect width="160" height="100" fill="#f6dfe8"/>`;
+      for (let x = 0; x < 160; x += 10) for (let y = 34; y < 100; y += 10) if ((x + y) % 20 === 4) s += `<rect x="${x}" y="${y}" width="10" height="10" fill="#efcfdc"/>`;
+      s += `<rect width="160" height="34" fill="#b04a8a"/><rect y="30" width="160" height="4" fill="#ffd84a"/>`;
+      [10, 150].forEach(x => s += `<path d="M${x - 10},0 H${x + 10} V34 Q${x},28 ${x - 10},34Z" fill="#7a1c5a"/>`);
+      [44, 80, 116].forEach(x => s += `<path d="M${x},0 V8" stroke="#ffd84a" stroke-width=".8"/><path d="M${x - 9},10 Q${x},20 ${x + 9},10 Z" fill="#ffe9a8" stroke="#ffd84a" stroke-width=".8"/>${[-6, -2, 2, 6].map(d => `<circle cx="${x + d}" cy="16" r="1.2" fill="#fff" opacity=".9"/>`).join('')}`);
+      s += `<g fill="#fff">${star(26, 18, 2)}${star(134, 18, 2)}</g>`;
+      return {bg: s};
+    },
+    ok: (x, y) => inB(x, y) && y >= 38,
+    exits: SIDE('garden', 'starlake', 66),
+    setup: A => {
+      A.tiles = [];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+        const o = wItem({x: 59 + c * 14, y: 52 + r * 12, html: '', cls: 'tile', w: (14 / 160 * 100) + '%', z: 6, tap: true, i: r * 4 + c, hit: () => {}});
+        o.el.style.height = '12%'; o.el.style.setProperty('--tc', ['#ff5a8a', '#ffd84a', '#5fe3ff', '#b18cff', '#5fe38a', '#ffa53b'][(r + c * 2) % 6]); A.tiles.push(o);
+      }
+    },
+    tick: A => {
+      const P = ar.me, t = A.tiles.find(o => Math.abs(P.x - o.x) < 7 && Math.abs(P.y - o.y) < 6);
+      if (t && !t.lit) { t.lit = true; t.el.classList.add('lit'); sfx.note(t.i % 9); arHeart(t.x, t.y - 6, rand(['🎵', '✨', '💃'])); wJumpSprite(2); wProgress(); }
+      if (t && ar.chase === t) ar.chase = null;
+    }},
+
+  starlake: {e: '🌙', n: 'Starry Lake', bgc: '#1a2250', friend: WORLD_TR[13],
+    goal: {n: 5, icon: '⭐', hint: 'Shooting stars are falling! Catch 5 before they fade!'},
+    draw: () => {
+      let s = `<rect width="160" height="100" fill="#26407a"/><rect width="160" height="30" fill="#141c48"/>` + wDots(1500, 40, (x, y) => y < 30, (x, y) => `<circle class="ffly" cx="${f1(x)}" cy="${f1(y)}" r=".5" fill="#fff"/>`);
+      s += `<circle cx="132" cy="12" r="7" fill="#fff6c8"/><circle cx="135" cy="10" r="6" fill="#141c48"/>`;
+      s += wDots(1560, 100, (x, y) => y > 32 && lakeN(x, y) > 1.1, (x, y) => tuft(x, y, '#4a6aa0'));
+      s += `<ellipse cx="${LAKE.x}" cy="${LAKE.y}" rx="${LAKE.rx}" ry="${LAKE.ry}" fill="#1f3a7a" stroke="#4a6ab0" stroke-width="1"/><ellipse cx="${LAKE.x + 8}" cy="${LAKE.y - 2}" rx="5" ry="2" fill="#fff6c8" opacity=".6"/>`;
+      s += wDots(1600, 20, (x, y) => lakeN(x, y) < .8, (x, y) => `<circle class="ffly" cx="${f1(x)}" cy="${f1(y)}" r=".4" fill="#fff"/>`);
+      return {bg: s + STAR_T.map(t => wPine(...t)).join('')};
+    },
+    ok: (x, y) => inB(x, y) && y >= 32 && lakeN(x, y) > 1 && clearOf(blocks(STAR_T))(x, y),
+    exits: SIDE('ballroom', 'spooky', 40),
+    setup: A => { A.starT = 1; },
+    tick: (A, dt) => {
+      ar.items.forEach(o => { if (o.fstar && !o.off && (o.life -= dt) <= 0) wGone(o); });
+      if ((A.starT -= dt) <= 0 && ar.items.filter(o => o.fstar && !o.off).length < 2) {
+        A.starT = 2.2 + Math.random() * 1.5;
+        const [x, y] = wSpot(AREA.starlake.ok), o = wItem({x, y, html: '⭐', size: '6vmin', cls: 'fstar', fstar: true, life: 8, tap: true, touch: true, r: 6, hit: q => {
+          sfx.ready(); sfx.magic(); wBurst(q.x, q.y - 6, ['✨', '🌟', '💫'], 4); wGone(q); wProgress();
+          if (!save.world.done.starlake) say(rand(['You caught a star!', 'Make a wish!', 'Twinkle twinkle!']));
+        }});
+        o.el.animate([{transform: `${BASE_T} translate(-30vmin,-40vmin) scale(.5)`, opacity: 0}, {transform: BASE_T, opacity: 1}], {duration: 900, easing: 'ease-in'});
+        tone(1900, .5, 'sine', .04, 500);
+      }
+    }},
+
+  spooky: {e: '🌲', n: 'Spooky Woods', bgc: '#0e0a1a', friend: WORLD_TR[14],
+    goal: {n: 5, icon: '👻', hint: "It's dark in the spooky woods! Find the 5 monsters hiding in the trees!"},
+    draw: () => {
+      let s = `<rect width="160" height="100" fill="#1f3a2a"/>` + wDots(1700, 80, () => true, (x, y, i) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${2 + i % 3}" fill="#183022"/>`);
+      s += wDots(1800, 14, () => true, (x, y, i) => `<g class="blink" style="animation-delay:-${(i % 5) * .7}s"><ellipse cx="${f1(x - 1.2)}" cy="${f1(y)}" rx=".8" ry=".5" fill="#ffe14a"/><ellipse cx="${f1(x + 1.2)}" cy="${f1(y)}" rx=".8" ry=".5" fill="#ffe14a"/></g>`);
+      return {bg: s + SPOOKY_T.map(t => wTree(...t, '#14301e', '#1c3c26')).join('')};
+    },
+    ok: (x, y) => inB(x, y) && clearOf(blocks(SPOOKY_T))(x, y),
+    exits: SIDE('starlake', 'pumpkin'),
+    setup: A => {
+      A.dark = document.createElement('div'); A.dark.className = 'arDark'; $('#arLayer').append(A.dark);
+      document.querySelectorAll('#arLayer .arSign').forEach(sg => sg.style.zIndex = 2100);   // signposts glow through the dark
+      [['👻', 58, 40], ['👾', 92, 44], ['👹', 44, 76], ['👺', 112, 78], ['🧟', 142, 52]].forEach(([e, x, y]) => {
+        const o = wItem({x, y, html: e, size: '7vmin', touch: true, r: 10, hit: q => {
+          q.off = true; q.el.style.opacity = 1;
+          q.el.animate([{transform: `${BASE_T} scale(0)`}, {transform: `${BASE_T} scale(1.5)`}, {transform: BASE_T}], {duration: 500, easing: 'ease-out'});
+          sfx.boo(); wJumpSprite(4); wBurst(q.x, q.y - 8, ['💜', '✨', '❗'], 3);
+          say(rand(['Boo!', 'Boo! Hee hee, did I scare you?', 'Rawr! Only joking, I am friendly!', 'Boo! You found me!'])); wProgress();
+        }});
+        o.el.style.opacity = 0;
+      });
+    },
+    tick: A => { if (A.dark) A.dark.style.background = `radial-gradient(ellipse 19% 30% at ${(ar.me.x / AW * 100).toFixed(1)}% ${((ar.me.y - 6) / AH * 100).toFixed(1)}%, transparent 45%, rgba(6,2,20,.9) 100%)`; }},
+
+  pumpkin: {e: '🎃', n: 'Pumpkin Patch', bgc: '#2a1a3a', friend: WORLD_TR[15],
+    goal: {n: 6, icon: '🎃', hint: 'Touch the 6 pumpkins to light them up!'},
+    draw: () => {
+      let s = `<defs><linearGradient id="wDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a2a6a"/><stop offset=".3" stop-color="#8a4a5a"/><stop offset=".31" stop-color="#3a4a2a"/><stop offset="1" stop-color="#2a3a20"/></linearGradient></defs><rect width="160" height="100" fill="url(#wDusk)"/>`;
+      s += `<circle cx="30" cy="12" r="8" fill="#ffe9a8"/>` + wDots(1900, 60, (x, y) => y > 32, (x, y) => `<path d="M${f1(x)},${f1(y)} q3,-2 6,0 q3,2 6,0" stroke="#4a7a2a" stroke-width=".7" fill="none"/>`);
+      return {bg: s + PUMP_T.map(t => wDead(...t)).join('')};
+    },
+    ok: (x, y) => inB(x, y) && y >= 34 && clearOf(blocks(PUMP_T))(x, y),
+    exits: SIDE('spooky', 'haunted'),
+    setup: A => {
+      [[34, 50], [62, 72], [90, 46], [118, 70], [140, 48], [80, 90]].forEach(([x, y], i) => wItem({x, y, i, html: PUMPKIN_SVG, w: '6%', cls: 'pump', tap: true, touch: true, r: 6, hit: o => {
+        if (o.lit) return; o.lit = true; o.el.classList.add('lit'); wBounce(o); sfx.note(o.i + 2); sfx.boing(); wBurst(o.x, o.y - 8, ['✨', '🧡']); wProgress();
+      }}));
+      [[50, 40], [120, 86]].forEach(([x, y]) => { const g = wItem({x, y, html: '👻', size: '6vmin', cls: 'ghosty', touch: true, r: 6, z: 1900, cool: 0, ghost: true, hit: q => {
+        if (q.cool > Date.now()) return; q.cool = Date.now() + 3000; sfx.boo(); say(rand(['Boo! Hee hee!', 'Wooo! I love pumpkins!', 'Hello! I am a friendly ghost!'])); }}); [g.tx, g.ty] = [x, y]; });
+    },
+    tick: (A, dt) => ar.items.forEach(o => {
+      if (!o.ghost) return;
+      const dx = o.tx - o.x, dy = o.ty - o.y, d = Math.hypot(dx, dy);
+      if (d < 1) [o.tx, o.ty] = wSpot(AREA.pumpkin.ok); else { o.x += dx / d * 6 * dt; o.y += dy / d * 6 * dt; }
+      wPlace(o);
+    })},
+
+  haunted: {e: '🏚️', n: 'Haunted Garden', bgc: '#1a1430', friend: WORLD_TR[16],
+    goal: {n: 4, icon: '🗝️', hint: 'Find the 4 magic keys! Watch out for the ghosts!'},
+    draw: () => {
+      let s = `<rect width="160" height="100" fill="#3a3a4a"/><rect width="160" height="34" fill="#22183a"/>` + wDots(2000, 60, (x, y) => y > 34, (x, y, i) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${2 + i % 3}" fill="#34344a"/>`);
+      s += `<g fill="#1a1028"><rect x="62" y="8" width="36" height="24"/><path d="M58,10 L80,-2 L102,10Z"/><rect x="66" y="0" width="6" height="10"/></g>
+        <g fill="#ffe14a" opacity=".8"><rect x="67" y="14" width="5" height="5"/><rect x="88" y="14" width="5" height="5"/><rect x="77" y="22" width="6" height="10" fill="#4a2a1a"/></g>`;
+      for (let x = 2; x < 160; x += 4) if (x < 60 || x > 100) s += `<path d="M${x},34 v-6" stroke="#110a1e" stroke-width=".8"/><circle cx="${x}" cy="27.5" r=".6" fill="#110a1e"/>`;
+      s += `<path d="M0,30 H60 M100,30 H160" stroke="#110a1e" stroke-width=".8"/>`;
+      return {bg: s + HAUNT_T.map(t => wDead(...t)).join('')};
+    },
+    ok: (x, y) => inB(x, y) && y >= 36 && clearOf(blocks(HAUNT_T))(x, y),
+    exits: SIDE('pumpkin', 'volcano'),
+    setup: A => {
+      [[40, 44], [84, 92], [124, 46], [140, 88]].forEach(([x, y]) => wItem({x, y, html: '🗝️', size: '5.5vmin', tap: true, touch: true, r: 5.5, hit: o => { sfx.ready(); wBurst(o.x, o.y - 6, ['✨', '⭐'], 3); wGone(o); wProgress(); }}));
+      [[30, 130, 58, 14], [50, 150, 76, 10], [70, 110, 44, 8]].forEach(([x0, x1, y, sp]) => wItem({x: x0, y, x0, x1, sp, html: '👻', size: '7vmin', cls: 'ghosty', z: 1900, patrol: true}));
+      A.booAt = 0;
+    },
+    tick: (A, dt) => {
+      const P = ar.me;
+      ar.items.forEach(g => {
+        if (!g.patrol) return;
+        g.x += g.sp * dt; if (g.x > g.x1 || g.x < g.x0) { g.sp = -g.sp; g.x = Math.max(g.x0, Math.min(g.x1, g.x)); }
+        wPlace(g);
+        if (Math.hypot(P.x - g.x, P.y - g.y) < 7 && Date.now() - A.booAt > 1500) {   // a ghost caught her: "Boo!" and she skips back
+          A.booAt = Date.now(); sfx.boo(); wJumpSprite(5); say(rand(['Boo!', 'Wooo! Boo!', 'Boo! Hee hee, run away!']));
+          const dx = P.x - g.x, dy = P.y - g.y, d = Math.hypot(dx, dy) || 1;
+          for (const k of [14, 9, 5]) { const nx = P.x + dx / d * k, ny = P.y + dy / d * k; if (AREA.haunted.ok(nx, ny)) { P.x = nx; P.y = ny; break; } }
+          ar.target = null; ar.chase = null; ar.trail = [];
+        }
+      });
+    }},
+
+  volcano: {e: '🌋', n: 'Dino Volcano', bgc: '#3a2020', friend: WORLD_TR[17],
+    goal: {n: 3, icon: '🥚', hint: 'Cross the lava on the stone bridges and find 3 dinosaur eggs!'},
+    draw: () => {
+      let s = `<rect width="160" height="100" fill="#7a5a4a"/>` + wDots(2100, 70, () => true, (x, y, i) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${1 + i % 3}" fill="#6a4a3a"/>`);
+      s += `<path d="M50,30 L72,2 L88,2 L110,30Z" fill="#5a3a30"/><path d="M72,2 L76,8 L80,4 L84,9 L88,2Z" fill="#ff7a1a"/><circle cx="78" cy="-2" r="4" fill="#8a8a8a" opacity=".6"/><circle cx="84" cy="-5" r="3" fill="#8a8a8a" opacity=".5"/>`;
+      [lava1, lava2].forEach((lx, i) => {
+        const L = [], R = []; for (let y = 28; y <= 104; y += 4) { L.push(f1(lx(y) - 6) + ',' + y); R.unshift(f1(lx(y) + 6) + ',' + y); }
+        s += `<path d="M${L.join(' L')} L${R.join(' L')}Z" fill="#ff5a1a" stroke="#ffb03a" stroke-width="1"/>`;
+        const mid = []; for (let y = 28; y <= 104; y += 4) mid.push(f1(lx(y)) + ',' + y);
+        s += `<path class="ffly" d="M${mid.join(' L')}" stroke="#ffe14a" stroke-width="3" fill="none"/>`;
+        const by = BRIDGE[i], bx = lx(by);
+        s += `<rect x="${f1(bx - 9)}" y="${by - 5}" width="18" height="10" rx="2" fill="#9a8a7a" stroke="#5a4a3a" stroke-width=".8"/><path d="M${f1(bx - 3)},${by - 5} v10 M${f1(bx + 3)},${by - 5} v10" stroke="#5a4a3a" stroke-width=".6"/>`;
+      });
+      return {bg: s + VOLC_R.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y - r * .3}" rx="${r}" ry="${r * .7}" fill="#5a4038" stroke="#3a2820" stroke-width=".6"/>`).join('')};
+    },
+    ok: (x, y) => inB(x, y) && y >= 32 && !inLava(x, y) && clearOf(blocks(VOLC_R))(x, y),
+    exits: SIDE('haunted', 'lagoon'),
+    setup: A => [[34, 40], [88, 70], [136, 44]].forEach(([x, y]) => wItem({x, y, html: '🥚', size: '6vmin', tap: true, touch: true, r: 5.5, hit: o => {
+      o.off = true; sfx.chest(); o.el.animate([{transform: `${BASE_T} rotate(-15deg)`}, {transform: `${BASE_T} rotate(15deg)`}], {duration: 150, iterations: 6, direction: 'alternate'});
+      setTimeout(() => { o.el.innerHTML = '🦖'; wBounce(o, 5); wBurst(o.x, o.y - 6, ['💚', '✨'], 3); say(rand(['It hatched! A baby dinosaur!', 'Rawr! Hello, little dino!'])); setTimeout(() => wGone(o), 1500); }, 900);
+      wProgress();
+    }}))},
+
+  lagoon: {e: '🧜', n: 'Mermaid Lagoon', bgc: '#1f8fb0', friend: WORLD_TR[18],
+    goal: {n: 5, icon: '🦪', hint: 'Swim like a mermaid and find 5 pearl shells!'},
+    water: (x, y) => !(x < 24 || x > 136 || Math.hypot((x - 80) / 16, (y - 62) / 9) < 1),
+    draw: () => {
+      let s = `<defs><linearGradient id="wLag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fd8e8"/><stop offset="1" stop-color="#1f8fc0"/></linearGradient></defs><rect width="160" height="100" fill="url(#wLag)"/>`;
+      s += wDots(2200, 40, () => true, (x, y) => `<path d="M${f1(x)},${f1(y)} q1.5,-1 3,0 q1.5,1 3,0" stroke="#bff4ff" stroke-width=".5" fill="none"/>`);
+      s += `<rect x="0" y="0" width="24" height="100" fill="#f3d891"/><rect x="136" y="0" width="24" height="100" fill="#f3d891"/><path d="M24,0 Q28,50 24,100 M136,0 Q132,50 136,100" stroke="#fff" stroke-width="1.5" fill="none"/>`;
+      s += `<ellipse cx="80" cy="62" rx="17" ry="10" fill="#f3d891" stroke="#fff" stroke-width="1.2"/>` + wPalm(84, 62, 5);
+      s += [[44, 88], [118, 30], [104, 90]].map(([x, y]) => `<g fill="#ff7ab8"><circle cx="${x}" cy="${y}" r="2"/><circle cx="${x + 2.5}" cy="${y - 2}" r="1.6"/><circle cx="${x - 2}" cy="${y - 2.5}" r="1.4"/></g>`).join('');
+      return {bg: s};
+    },
+    ok: inB,
+    exits: SIDE('volcano', 'palace'),
+    setup: A => {
+      [[40, 40], [60, 86], [104, 34], [116, 76], [96, 54]].forEach(([x, y]) => wItem({x, y, html: '🦪', size: '5.5vmin', tap: true, touch: true, r: 6, hit: o => { sfx.splash(); sfx.ready(); wBurst(o.x, o.y - 6, ['🫧', '✨', '💖'], 3); wGone(o); wProgress(); }}));
+      [['🐠', 34, 50, 8], ['🐟', 120, 60, -6], ['🐡', 70, 30, 5]].forEach(([e, x, y, sp]) => wItem({x, y, sp, html: e, size: '4.5vmin', swimmer: true, z: 7}));
+    },
+    tick: (A, dt) => ar.items.forEach(o => { if (!o.swimmer) return; o.x += o.sp * dt; if (o.x > 132 || o.x < 28) o.sp = -o.sp; wPlace(o); })},
+
+  palace: {e: '✨', n: 'Starlight Palace', bgc: '#20184a', friend: WORLD_TR[19],
+    goal: {n: 8, icon: '⭐', hint: 'Light up all 8 stars to make a magic heart in the sky!'},
+    draw: () => {
+      let s = `<defs><linearGradient id="wNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1240"/><stop offset="1" stop-color="#5a3a8a"/></linearGradient></defs><rect width="160" height="100" fill="url(#wNight)"/>`;
+      s += wDots(2300, 70, () => true, (x, y, i) => `<circle class="ffly" cx="${f1(x)}" cy="${f1(y)}" r="${.3 + (i % 3) * .2}" fill="#fff" style="animation-delay:-${(i % 8) * .3}s"/>`);
+      s += `<g fill="#2a1a5a" stroke="#ffd84a" stroke-width=".5"><rect x="56" y="10" width="48" height="22"/><rect x="50" y="2" width="9" height="30"/><rect x="101" y="2" width="9" height="30"/><rect x="74" y="-2" width="12" height="34"/></g>
+        <g fill="#ffd84a"><path d="M50,2 L54.5,-6 L59,2Z M101,2 L105.5,-6 L110,2Z M74,-2 L80,-12 L86,-2Z"/><rect x="77" y="22" width="6" height="10" rx="3" fill="#ffe9a8"/></g>`;
+      s += wDots(2400, 40, (x, y) => y > 34, (x, y, i) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${4 + i % 4}" fill="#fff" opacity=".12"/>`);
+      return {bg: s};
+    },
+    ok: (x, y) => inB(x, y) && y >= 34,
+    exits: SIDE('lagoon', null),
+    setup: A => {
+      A.lines = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); A.lines.setAttribute('viewBox', '0 0 160 100'); A.lines.setAttribute('preserveAspectRatio', 'none'); A.lines.classList.add('arLines'); $('#arLayer').append(A.lines);
+      A.stars = HEART.map(([x, y], i) => wItem({x, y, i, html: '⭐', size: '5vmin', cls: 'cstar', tap: true, touch: true, r: 5.5, hit: o => {
+        if (o.lit) return; o.lit = true; o.el.classList.add('lit'); sfx.note(o.i); wBounce(o); arHeart(o.x, o.y - 6, '✨'); drawHeart(A); wProgress();
+      }}));
+      drawHeart(A);
+    }},
+
 };
 Object.keys(AREA).forEach(k => AREA[k].id = k);
 function catchFly(o) {
@@ -2746,7 +3029,7 @@ function lightShroom(o) {
 const arPlace = (el, x, y) => { el.style.left = (x / AW * 100) + '%'; el.style.top = (y / AH * 100) + '%'; el.style.zIndex = Math.round(y * 10) + 10; };
 function openArena(k, mode) {
   initAudio();
-  ar = {k: null, mode: null, me: {x: 27, y: RING.y, dir: 1}, u: null, uEl: null, items: [], target: null, trail: [], t: 0,
+  ar = {k: null, mode: null, me: {x: 30, y: RING.y, dir: 1}, u: null, uEl: null, items: [], target: null, trail: [], t: 0,
     hoofT: 0, sparkT: 0, jump: 0, jumpSaid: 0, lockSaid: 0, count: 0, busy: false, wet: false, glide: null};
   ar.kidEl = document.createElement('div'); ar.kidEl.id = 'arKid'; ar.kidEl.className = 'sprite';
   ar.kidEl.innerHTML = `<div class="pf"><div class="pb">${KID(false)}</div></div>`;
@@ -2758,12 +3041,14 @@ function openArena(k, mode) {
 }
 function loadArea(id, from) {
   const A = AREA[id], P = ar.me;
-  ar.area = A; ar.items = []; ar.count = 0; ar.target = null; ar.trail = []; ar.glide = null; ar.t = 0; ar.wet = false;
+  ar.area = A; ar.items = []; ar.count = 0; ar.target = null; ar.chase = null; ar.trail = []; ar.glide = null; ar.t = 0; ar.wet = false;
   const d = A.draw(); $('#arBg').innerHTML = d.bg; $('#arFront').innerHTML = d.front || '';
   $('#arena').style.background = A.bgc;
   const L = $('#arLayer'); L.innerHTML = ''; L.append(ar.kidEl); if (ar.uEl) L.append(ar.uEl);
-  const e = A.exits.find(x => x.to === from) || A.exits[0];
+  const e = A.exits.find(x => x.to === from) || A.exits[0], sd = sideOf(e), ox = P.x, oy = P.y;
   P.x = e.inX; P.y = e.inY; if (e.inX !== e.x) P.dir = e.inX > e.x ? 1 : -1;
+  if (from && (sd === 'L' || sd === 'R') && A.ok(e.inX, oy)) P.y = oy;      // come in at the same height she left
+  if (from && (sd === 'T' || sd === 'B') && A.ok(ox, e.inY)) P.x = ox;
   if (ar.u) { const U = ar.u; U.dir = P.dir; if (ar.mode === 'ride') { U.x = P.x; U.y = P.y; } else { U.x = P.x + (e.x - P.x) * .6; U.y = P.y + (e.y - P.y) * .6; } }
   wSigns(); if (A.setup) A.setup(A); wGoalPill();
   const first = !save.world.seen[id]; save.world.seen[id] = 1; persist();
@@ -2783,10 +3068,11 @@ function arJoin(k, mode) {
   const P = ar.me;
   ar.k = k; ar.mode = null; ar.trail = []; ar.target = null;
   ar.u = {x: P.x, y: P.y, dir: P.dir};
-  if (mode !== 'ride' && ar.area.ok(P.x - 12 * P.dir, P.y)) ar.u.x = P.x - 12 * P.dir;   // waits just behind her
+  const bx = P.x - 12 * P.dir;                    // waits just behind her (but never in a doorway, or riding off would leave the area)
+  if (mode !== 'ride' && ar.area.ok(bx, P.y) && !ar.area.exits.some(e => atExit(e, {x: bx, y: P.y}))) ar.u.x = bx;
+  else if (mode !== 'ride' && ar.area.ok(P.x + 12 * P.dir, P.y)) ar.u.x = P.x + 12 * P.dir;
   ar.uEl = document.createElement('div'); ar.uEl.className = 'sprite arUni';
   ar.uEl.innerHTML = `<div class="pf"><div class="pb"></div></div>`;
-  ar.uEl.addEventListener('pointerdown', e => { e.stopPropagation(); initAudio(); tapArUni(); });
   $('#arLayer').append(ar.uEl);
   arSetMode(mode, true);
   sfx.neigh();
@@ -2818,11 +3104,6 @@ function arHeart(x, y, e, size) {
   h.animate([{transform: 'translate(-50%,-100%) scale(.5)', opacity: 1}, {transform: 'translate(-50%,-260%) scale(1.2)', opacity: 0}], {duration: 1000, easing: 'ease-out', fill: 'forwards'});
   setTimeout(() => h.remove(), 1050);
 }
-function tapArUni() {
-  if (!ar || !ar.k) return;
-  const U = ar.u; sfx.neigh(); arHeart(U.x, U.y - 16); hop(ar.uEl.querySelector('.pb'), 3);
-  say(ar.mode === 'ride' ? rand(['Wheee!', 'Faster, faster!', 'I love riding with you!']) : rand([uniName(ar.k) + '!', 'Good unicorn!', 'Walk on!']));
-}
 function arLoop(t) {
   const dt = Math.min(.05, (t - arLast) / 1000); arLast = t;
   if (!ar.busy) arStep(dt);
@@ -2833,12 +3114,21 @@ function arStep(dt) {
   ar.t += dt;
   const wet = !!(A.water && A.water(P.x, P.y)), onIce = !!(A.ice && A.ice(P.x, P.y));
   const spd = (ride ? RIDE_SPEED : WALK_SPEED) * (wet ? .6 : 1) * (onIce ? 1.3 : 1);
-  if (arHeld) ar.target = [P.x + arHeld[0] * 10, P.y + arHeld[1] * 10];
+  if (ar.chase) { if (ar.chase.off || !ar.items.includes(ar.chase)) ar.chase = null; else ar.target = [ar.chase.x, ar.chase.y]; }
+  if (arHeld) { ar.chase = null; ar.target = [P.x + arHeld[0] * 10, P.y + arHeld[1] * 10]; }
   const px = P.x, py = P.y;
   const tryMove = (mx, my) => {                    // slide along walls and fences if they're in the way
     if (A.ok(P.x + mx, P.y + my)) { P.x += mx; P.y += my; return true; }
     if (Math.abs(mx) > .01 && A.ok(P.x + mx, P.y)) { P.x += mx; return true; }
     if (Math.abs(my) > .01 && A.ok(P.x, P.y + my)) { P.y += my; return true; }
+    return false;
+  };
+  const trySteer = (ux, uy, st) => {               // still blocked: turn a little, then more, to walk round trees and fountains
+    const pref = ar.steer || 1;
+    for (const a of [.6, -.6, 1.1, -1.1, 1.57, -1.57]) {
+      const t = a * pref, c = Math.cos(t), sn = Math.sin(t), vx = (ux * c - uy * sn) * st, vy = (ux * sn + uy * c) * st;
+      if (A.ok(P.x + vx, P.y + vy)) { P.x += vx; P.y += vy; ar.steer = Math.sign(t); return true; }
+    }
     return false;
   };
   let moved = false;
@@ -2847,7 +3137,7 @@ function arStep(dt) {
     if (d < .8) { if (arPointer === null && !arHeld) ar.target = null; }
     else {
       const s = Math.min(spd * dt, d), mx = dx / d * s, my = dy / d * s;
-      if (tryMove(mx, my)) { moved = true; if (onIce) ar.glide = [mx / dt, my / dt]; }
+      if (A.ok(P.x + mx, P.y + my) ? tryMove(mx, my) : (trySteer(dx / d, dy / d, s) || tryMove(mx, my))) { moved = true; if (onIce) ar.glide = [mx / dt, my / dt]; }
       else if (arPointer === null && !arHeld) ar.target = null;
       if (Math.abs(dx) > .3) P.dir = dx < 0 ? -1 : 1;
     }
@@ -2856,7 +3146,7 @@ function arStep(dt) {
     else ar.glide = null;
   }
   if (!onIce) ar.glide = null;
-  for (const e of A.exits) if (Math.hypot(P.x - e.x, P.y - e.y) < (e.r || 6.5)) {
+  for (const e of A.exits) if (atExit(e, P)) {
     if (e.to === 'stable') { exitArena(); return; }
     if (areaOpen(e.to)) { wGo(e.to, A.id); return; }
     P.x = px; P.y = py; ar.target = null; ar.glide = null; moved = false; wLockedTalk(false); break;
@@ -2868,7 +3158,7 @@ function arStep(dt) {
     else if (onIce) { ar.sparkT = .25; arHeart(P.x - 4 * P.dir, P.y - 1, '❄️', '3vmin'); }
     else if (ride && ar.k) { ar.sparkT = .3; arHeart(P.x - 7 * P.dir, P.y - 2, rand(['✨', '💫', '⭐']), '3.5vmin'); }
   }
-  for (const o of ar.items) if (o.touch && !o.off && Math.hypot(P.x - o.x, P.y - o.y) < (o.r || 5)) o.hit(o, false);
+  for (const o of ar.items) if (o.touch && !o.off && Math.hypot(P.x - o.x, P.y - o.y) < (o.r || 5)) { if (ar.chase === o) ar.chase = null; o.hit(o, false); }
   if (A.tick) A.tick(A, dt, moved);
   let uMoving = false;
   if (ar.k) {
@@ -2927,7 +3217,7 @@ function openArenaPicker() {
 
 /* ---- World map: jump to any area that's open ---- */
 function openWorldMap() {
-  const ids = ['ring', ...WORLD], pos = ids.map((id, i) => [6 + i * 8.8, 50 + Math.sin(i * 1.15) * 30]);
+  const ids = ['ring', ...WORLD], per = 7, pos = ids.map((id, i) => { const row = Math.floor(i / per), col = i % per; return [8 + (row % 2 ? per - 1 - col : col) * 14, 16 + row * 34]; });
   $('#wmPath').innerHTML = `<path d="M${pos.map(p => p.join(',')).join(' L')}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round" opacity=".75" vector-effect="non-scaling-stroke"/>`;
   $('#wmNodes').innerHTML = ids.map((id, i) => { const A = AREA[id], open = areaOpen(id), here = ar.area === A;
     return `<button class="wmNode${open ? '' : ' locked'}${here ? ' here' : ''}" data-id="${id}" style="left:${pos[i][0]}%;top:${pos[i][1]}%" aria-label="${A.n}">${A.e}`
@@ -2949,7 +3239,7 @@ $('#arMap').addEventListener('pointerdown', e => {
   initAudio();
   const [x, y] = arPt(e);
   arPointer = e.pointerId; try { $('#arMap').setPointerCapture(e.pointerId); } catch (_) {}
-  ar.target = [x, y];
+  ar.target = [x, y]; ar.chase = null;
   const m = document.createElement('div'); m.className = 'tapMark'; m.style.width = '5%'; m.style.height = '8%';
   m.style.left = (x / AW * 100) + '%'; m.style.top = (y / AH * 100) + '%'; m.style.zIndex = 2500;
   $('#arLayer').append(m); setTimeout(() => m.remove(), 520);
