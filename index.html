@@ -287,11 +287,32 @@
   .lockSign{position:absolute;transform:translate(-50%,-50%);font-size:3.2vmin;background:#fffbe8;border-radius:2vmin;padding:.3vmin 1.2vmin;white-space:nowrap;box-shadow:0 .4vmin 0 #0003;pointer-events:none}
   .tapMark{position:absolute;width:calc(100% / 17);height:calc(100% / 12);transform:translate(-50%,-50%);border:.5vmin solid #fff;border-radius:50%;box-sizing:border-box;pointer-events:none;animation:tapM .5s ease-out forwards}
   @keyframes tapM{from{transform:translate(-50%,-50%) scale(.3);opacity:1}to{transform:translate(-50%,-50%) scale(1.2);opacity:0}}
-  #dpad{position:absolute;right:1.5vmin;bottom:1.5vmin;width:25.5vmin;height:25.5vmin;z-index:5;opacity:.85}
-  #dpad button{position:absolute;width:8.5vmin;height:8.5vmin;border-radius:2.5vmin;border:.4vmin solid #fff8;background:#2b1b3d88;color:#fff;font-size:5vmin;padding:0;touch-action:none}
-  #dpad button:active{background:#2b1b3dcc}
-  #dU{left:8.5vmin;top:0}#dD{left:8.5vmin;top:17vmin}#dL{left:0;top:8.5vmin}#dR{left:17vmin;top:8.5vmin}
-  @media (orientation:portrait){#dpad{position:relative;right:auto;bottom:auto;margin:1vmin auto 3vmin;flex:none}}
+  .dpad{position:absolute;right:1.5vmin;bottom:1.5vmin;width:25.5vmin;height:25.5vmin;z-index:5;opacity:.85}
+  .dpad button{position:absolute;width:8.5vmin;height:8.5vmin;border-radius:2.5vmin;border:.4vmin solid #fff8;background:#2b1b3d88;color:#fff;font-size:5vmin;padding:0;touch-action:none}
+  .dpad button:active{background:#2b1b3dcc}
+  .dpad .dU{left:8.5vmin;top:0}.dpad .dD{left:8.5vmin;top:17vmin}.dpad .dL{left:0;top:8.5vmin}.dpad .dR{left:17vmin;top:8.5vmin}
+  @media (orientation:portrait){.dpad{position:relative;right:auto;bottom:auto;margin:1vmin auto 3vmin;flex:none}}
+  .doorSign{position:absolute;transform:translate(-50%,-50%);font-size:3.4vmin;background:#fffbe8;border-radius:2vmin;padding:.3vmin 1vmin;white-space:nowrap;box-shadow:0 .4vmin 0 #0003;pointer-events:none;z-index:300}
+
+  /* Riding ring (outside the stable) */
+  #arena{background:#5aa84a;color:#2b1b3d}
+  #arena .round{color:#fff;background:#2b1b3d55}
+  #arena .round.sel{background:#ff7ab8;border-color:#fff}
+  #arBox{flex:1;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+  #arMap{position:relative;aspect-ratio:16/10;width:min(98vw,calc((100vh - 24vmin)*1.6));touch-action:none;border-radius:2vmin;overflow:hidden;box-shadow:0 1.5vmin 0 #0003}
+  #arMap>svg{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+  #arFront{z-index:2000}
+  #arLayer{position:absolute;inset:0}
+  #arRope{z-index:1500}
+  #arKid{width:6%}
+  #arKid.walk .pb{animation:hop .3s ease-in-out infinite}
+  .arUni{width:11%}
+  .arUni.ride{width:12.5%}
+  .arUni.walk .pb{animation:hop .42s ease-in-out infinite}
+  .arUni.ride.walk .pb{animation:gallop .3s ease-in-out infinite}
+  .arUni svg *{pointer-events:visiblePainted}
+  @keyframes gallop{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-2vmin) rotate(-3deg)}60%{transform:translateY(-.6vmin) rotate(2deg)}}
+  .arSign{position:absolute;transform:translate(-50%,-50%);font-size:4vmin;background:#fffbe8;border-radius:2vmin;padding:.4vmin 1.4vmin;white-space:nowrap;box-shadow:0 .5vmin 0 #0003;z-index:5}
   #foodPick{z-index:16;background:#12082ad0}
   #foodPick .foods{display:flex;gap:3vmin;flex-wrap:wrap;justify-content:center;max-width:90vw}
   .foodBtn{font-size:11vmin;width:19vmin;height:19vmin;border-radius:5vmin;border:.6vmin solid #fff8;background:#ffffff22;box-shadow:0 1vmin 0 #0005;padding:0}
@@ -312,8 +333,10 @@
   #careUni svg{width:100%;display:block}
   #careUni.jump{animation:jumpy .5s ease-in-out 4}
   @keyframes jumpy{50%{transform:translateY(-8vh) rotate(-4deg)}}
-  #tools{display:flex;gap:3vmin;justify-content:center;padding:1vmin 2vmin 3vmin;flex:none;align-items:flex-end}
-  .tool{font-size:8vmin;width:15vmin;height:15vmin;border-radius:4vmin;border:.6vmin solid #fff8;background:#7a4a2acc;box-shadow:0 1vmin 0 #0005;padding:0}
+  #tools{display:flex;gap:2vmin;justify-content:center;padding:1vmin 2vmin 3vmin;flex:none;align-items:flex-end;flex-wrap:wrap}
+  .tool.go{background:#3a8f3acc}
+  .tool.sure{background:#ff4d6d;animation:wiggle .5s infinite}
+  .tool{font-size:7.5vmin;width:13.5vmin;height:13.5vmin;border-radius:4vmin;border:.6vmin solid #fff8;background:#7a4a2acc;box-shadow:0 1vmin 0 #0005;padding:0}
   .tool.sel{background:#ff7ab8;border-color:#fff;transform:translateY(-1.5vmin)}
   #tray{position:absolute;left:50%;bottom:1vmin;transform:translateX(-50%);display:flex;gap:2vmin;background:#ffffffcc;border-radius:4vmin;padding:1.5vmin 2.5vmin;z-index:3;box-shadow:0 1vmin 0 #0003}
   #tray button{font-size:8vmin;width:12vmin;height:12vmin;border:none;background:none;padding:0;border-radius:3vmin}
@@ -424,7 +447,7 @@
   <div id="stBox">
     <div id="stMap"><svg id="stBg"></svg><div id="stLayer"></div></div>
   </div>
-  <div id="dpad"><button id="dU" data-d="0,-1" aria-label="Up">▲</button><button id="dL" data-d="-1,0" aria-label="Left">◀</button><button id="dR" data-d="1,0" aria-label="Right">▶</button><button id="dD" data-d="0,1" aria-label="Down">▼</button></div>
+  <div id="dpad" class="dpad"><button class="dU" data-d="0,-1" aria-label="Up">▲</button><button class="dL" data-d="-1,0" aria-label="Left">◀</button><button class="dR" data-d="1,0" aria-label="Right">▶</button><button class="dD" data-d="0,1" aria-label="Down">▼</button></div>
 </div>
 
 <div id="foodPick" class="overlay hidden">
@@ -442,10 +465,24 @@
     <button class="tool" data-t="brush" aria-label="Brush">🪮</button>
     <button class="tool" data-t="food" aria-label="Feed">🍎</button>
     <button class="tool" data-t="bow" aria-label="Bows">🎀</button>
-    <button class="tool" data-t="out" aria-label="Back to the village">🏡</button>
+    <button class="tool go" data-t="ride" aria-label="Ride in the ring">🏇</button>
+    <button class="tool go" data-t="lead" aria-label="Walk on a lead in the ring">🪢</button>
+    <button class="tool" data-t="swap" aria-label="Swap for another unicorn">🔄</button>
+    <button class="tool" data-t="out" aria-label="Take out of the room">🚪</button>
   </div>
 </div>
 <div id="comb" class="hidden">🪮</div>
+
+<!-- ============ Riding ring (next to the stable) ============ -->
+<div id="arena" class="screen hidden">
+  <div class="shead"><button class="round" id="arBack" aria-label="Back to the stable">⬅️</button>
+    <div class="row"><button class="round" id="arRide" aria-label="Ride">🏇</button><button class="round" id="arLead" aria-label="Lead">🪢</button><button class="round" id="arPick" aria-label="Choose a unicorn">🦄</button></div>
+    <span style="width:12vmin"></span></div>
+  <div id="arBox">
+    <div id="arMap"><svg id="arBg" viewBox="0 0 160 100" preserveAspectRatio="none"></svg><svg id="arRope" viewBox="0 0 160 100" preserveAspectRatio="none"></svg><div id="arLayer"></div><svg id="arFront" viewBox="0 0 160 100" preserveAspectRatio="none"></svg></div>
+  </div>
+  <div id="arPad" class="dpad"><button class="dU" data-d="0,-1" aria-label="Up">▲</button><button class="dL" data-d="-1,0" aria-label="Left">◀</button><button class="dR" data-d="1,0" aria-label="Right">▶</button><button class="dD" data-d="0,1" aria-label="Down">▼</button></div>
+</div>
 
 <!-- ============ Spell book ============ -->
 <div id="book" class="screen hidden">
@@ -580,8 +617,8 @@ const save = Object.assign({sound:true, music:true, pot:0, nameColor:0, wand:7},
 try { Object.assign(save, JSON.parse(localStorage.getItem(SKEY)) || {}); } catch (e) {}
 const persist = () => { try { localStorage.setItem(SKEY, JSON.stringify(save)); } catch (e) {} };
 const foundCount = () => PAIRS.filter(([a, b]) => save.found[keyOf(a, b)]).length;
-/* Unicorns away exploring or living in a stable room are not in the village */
-const busySet = () => new Set([...Object.values(save.exp).map(x => keyOf(x.a, x.b)), ...save.stalls.filter(Boolean).map(s => s.k)]);
+/* Unicorns away exploring are not in the village. Unicorns with a stable room live in both places at once. */
+const busySet = () => new Set(Object.values(save.exp).map(x => keyOf(x.a, x.b)));
 const rand = arr => arr[Math.floor(Math.random() * arr.length)];
 
 /* ======== Colour helpers ======== */
@@ -658,7 +695,7 @@ function petSVG(a, b, shiny = false, opt = {}) {
   if (dbl) onHead += `<path d="M138,40 L134,18 L144,28 L150,12 L156,28 L166,20 L162,42 Z" fill="#ffd84a" stroke="#c99a2e" stroke-width="2.5" stroke-linejoin="round"/><circle cx="150" cy="34" r="3" fill="#ff4f8b"/>`;
   if (dbl) front += `<g fill="#fff6b0">${star(20, 40, 8)}${star(184, 150, 7)}${star(16, 96, 6)}</g>`;
   if (shiny) front += `<g fill="#fff3a0" stroke="#e0a800" stroke-width="1.5">${star(24, 24, 9)}${star(186, 30, 8)}${star(190, 120, 9)}${star(12, 70, 7)}${star(176, 186, 6)}</g>`;
-  const bow = opt.bow != null && opt.bow >= 0 ? bowSVG(118, 62, BOW_COLORS[opt.bow % BOW_COLORS.length], 1) + bowSVG(52, 112, BOW_COLORS[opt.bow % BOW_COLORS.length], .7) : '';
+  const bow = opt.bow != null && opt.bow >= 0 ? (opt.rider ? '' : bowSVG(118, 62, BOW_COLORS[opt.bow % BOW_COLORS.length], 1)) + bowSVG(52, 112, BOW_COLORS[opt.bow % BOW_COLORS.length], .7) : '';
 
   const E = '#2b1b3d';
   return `<svg class="uni" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>
@@ -673,6 +710,7 @@ function petSVG(a, b, shiny = false, opt = {}) {
     ${onBody}
     <g fill="${body}" ${S}><rect x="62" y="140" width="16" height="44" rx="8"/><rect x="116" y="140" width="16" height="44" rx="8"/></g>
     <g fill="${hoof}" ${S}><rect x="62" y="174" width="16" height="11" rx="4"/><rect x="116" y="174" width="16" height="11" rx="4"/></g>
+    ${opt.rider || ''}
     <g class="head">
       <path d="M128,52 L120,22 L146,44 Z" fill="${body}" ${S}/><path d="M130,46 L125,30 L140,43 Z" fill="#ffb3d1"/>
       <ellipse cx="170" cy="88" rx="22" ry="18" fill="${mix(body, '#ffffff', .35)}" ${S}/>
@@ -1230,9 +1268,9 @@ $('#places').addEventListener('click', e => {
 $('#trShelf').addEventListener('click', e => { const t = e.target.closest('.tr[data-t]'); if (t) { sfx.tap(); say(t.dataset.t); } });
 $('#mapBtn').addEventListener('click', () => { renderMap(); openScreen('#map'); });
 
-let pickPlace = null;
+let pickPlace = null, pickArena = false;
 function openPicker(p) {
-  pickPlace = p; pickStall = null;
+  pickPlace = p; pickStall = null; pickArena = false;
   const busy = busySet();
   const pets = PAIRS.filter(([a, b]) => save.found[keyOf(a, b)] && !busy.has(keyOf(a, b)));
   $('#pickTitle').textContent = p.e + ' 🦄❓';
@@ -1246,12 +1284,13 @@ $('#pickGrid').addEventListener('click', e => {
   const c = e.target.closest('.cell'); if (!c) return;
   const a = +c.dataset.a, b = +c.dataset.b;
   if (pickStall) { const s = pickStall; pickStall = null; $('#picker').classList.add('hidden'); moveIn(s, keyOf(a, b)); return; }
+  if (pickArena) { pickArena = false; $('#picker').classList.add('hidden'); arJoin(keyOf(a, b), 'lead'); return; }
   if (!pickPlace) return;
   save.exp[pickPlace.id] = {a, b, end: Date.now() + EXPLORE_SECONDS*1000};
   persist(); sfx.steps(); say(petName(a, b) + ' is off to explore!');
   $('#picker').classList.add('hidden'); pickPlace = null; renderMap();
 });
-$('#pickClose').addEventListener('click', () => { sfx.tap(); $('#picker').classList.add('hidden'); pickStall = null; });
+$('#pickClose').addEventListener('click', () => { sfx.tap(); $('#picker').classList.add('hidden'); pickStall = null; pickArena = false; });
 
 function collect(p) {
   const ex = save.exp[p.id]; delete save.exp[p.id];
@@ -1737,6 +1776,7 @@ const openRooms = () => STALLS.filter(isOpen).length;
 function walkable(c, r) {
   const t = tileAt(c, r);
   if (t === 'F') return true;
+  if (t === 'E') return c === SW - 1;            // the right-hand barn door goes out to the riding ring
   if (t === 'G') return isOpen(stallOf(c, r));
   if (t === 'S') { const s = stallOf(c, r); return isOpen(s) && !eq(s.trough, c, r) && !eq(s.hay, c, r); }
   return false;
@@ -1828,6 +1868,8 @@ function renderStable() {
     tr.style.left = pctX(t.trough[0]); tr.style.top = ((t.trough[1] + .45) / SH * 100) + '%'; tr.style.zIndex = t.trough[1] * 10 + 9;
     L.append(tr); t.trEl = tr;
   });
+  const ds = document.createElement('div'); ds.className = 'doorSign'; ds.textContent = '🏇';
+  ds.style.left = pctX(SW - 1); ds.style.top = ((4.3) / SH * 100) + '%'; L.append(ds);
   sunis = [];
   save.stalls.forEach((st, i) => { if (st && isOpen(STALLS[i])) sunis.push(makeSuni(STALLS[i], st)); });
   renderTroughs();
@@ -1925,6 +1967,7 @@ function stepKid(dt) {
 function arrive() {
   const act = me.act; me.act = null;
   if (act) { act(); return; }
+  if (tileAt(me.c, me.r) === 'E') { held = null; stopStable(); openArena(null); return; }
   const s = stallOf(me.c, me.r);
   if (s && tileAt(me.c, me.r) === 'G' && !save.stalls[s.i] && !held) openStallPicker(s);
 }
@@ -1968,7 +2011,7 @@ let stGen = 0;
 function stLoop(t) {
   const dt = Math.min(.05, (t - stLast) / 1000); stLast = t;
   if (!careOpen) { stepKid(dt); sunis.forEach(u => updateSuni(u, dt)); }
-  stRaf = requestAnimationFrame(stLoop);
+  if (stRaf !== null) stRaf = requestAnimationFrame(stLoop);   // stopped (e.g. she walked out to the ring) → don't carry on
 }
 function openStable() {
   stGen++; openScreen('#stable'); renderStable();
@@ -1980,6 +2023,12 @@ function openStable() {
     save.stSeen = rooms; persist(); updateDots();
   } else if (sunis.some(u => isHungry(u.st) && !u.st.food)) setTimeout(() => say('Someone is hungry! Tap the food box.'), 400);
 }
+/* Back inside from the riding ring: she comes in through the right-hand door */
+function resumeStable() {
+  stGen++; me.c = SW - 2; me.r = 5; me.x = me.c; me.y = me.r; me.path = []; me.act = null; me.dir = -1; me.back = false;
+  renderStable();
+  if (!stRaf) { stLast = performance.now(); stRaf = requestAnimationFrame(stLoop); }
+}
 function stopStable() { cancelAnimationFrame(stRaf); stRaf = null; held = null; stGen++; if (me) { me.path = []; me.act = null; } }
 $('#stableIco').innerHTML = BARN;
 $('#stableBtn').addEventListener('click', openStable);
@@ -1987,7 +2036,7 @@ $('#stableBtn').addEventListener('click', openStable);
 /* ---- Choosing who lives in a room ---- */
 let pickStall = null;
 function openStallPicker(s) {
-  pickStall = s; pickPlace = null;
+  pickStall = s; pickPlace = null; pickArena = false;
   const exp = new Set(Object.values(save.exp).map(x => keyOf(x.a, x.b)));
   const homes = {}; save.stalls.forEach((st, i) => { if (st) homes[st.k] = i; });
   const list = PAIRS.filter(([a, b]) => save.found[keyOf(a, b)] && !exp.has(keyOf(a, b)));
@@ -1999,6 +2048,7 @@ function openStallPicker(s) {
   say(list.length ? 'Who will live in this room?' : 'Make a unicorn in the cauldron first!');
 }
 function moveIn(s, k) {
+  if (save.stalls[s.i] && save.stalls[s.i].k === k) { renderStable(); say(uniName(k) + ' is staying!'); return; }
   save.stalls.forEach((st, i) => { if (st && st.k === k) save.stalls[i] = null; });
   save.stalls[s.i] = {k, fed: Date.now() - HUNGRY_MINUTES * 60000 - 1, food: null};   // arrives hungry, so there's something to do straight away
   persist(); sfx.steps(); sfx.neigh(); say(uniName(k) + ' moved in!');
@@ -2025,6 +2075,7 @@ $('#foodList').addEventListener('click', e => {
 $('#foodClose').addEventListener('click', () => { sfx.tap(); $('#foodPick').classList.add('hidden'); foodStall = null; });
 
 /* ======== Close-up: pat, brush, feed, bows, and magic horn ======== */
+let outTimer = null;
 let careU = null, careKey = null, careTool = 'pat', careLove = 0, blinkTimer = null, careDown = false, lastFx = 0, brushAcc = 0, lastPt = null, lastCareSay = 0, celebrating = false;
 const careSay = (t, gap = 2500) => { if (Date.now() - lastCareSay > gap) { lastCareSay = Date.now(); say(t); } };
 function renderCareUni() { $('#careUni').innerHTML = uniSVG(careKey); }
@@ -2035,7 +2086,7 @@ function renderHearts() {
 function openCare(u) {
   careU = u; careKey = u.k; careOpen = true; careLove = 0; celebrating = false; brushAcc = 0;
   u.hold = 0; me.path = []; me.act = null;
-  renderCareUni(); renderHearts(); setTool('pat');
+  renderCareUni(); renderHearts(); setTool('pat'); $('.tool[data-t="out"]').classList.remove('sure');
   $('#careName').textContent = (save.shiny[careKey] ? 'Sparkly ' : '') + uniName(careKey);
   $('#care').classList.remove('hidden');
   sfx.neigh(); say('Hello ' + uniName(careKey) + '!');
@@ -2061,14 +2112,25 @@ function setTool(t) {
 document.querySelector('.tool[data-t="brush"]').innerHTML = BRUSH;
 $('#comb').innerHTML = BRUSH;
 $('#tools').addEventListener('click', e => {
-  const b = e.target.closest('.tool'); if (!b) return;
+  const b = e.target.closest('.tool'); if (!b || !careOpen) return;
   sfx.tap();
-  if (b.dataset.t === 'out') {
+  const t = b.dataset.t;
+  if (t !== 'out') { clearTimeout(outTimer); $('.tool[data-t="out"]').classList.remove('sure'); }
+  if (t === 'ride' || t === 'lead') {                   // out to the riding ring together
+    const k = careKey; closeCare(); stopStable(); openArena(k, t); return;
+  }
+  if (t === 'swap') { const s = careU.t; closeCare(); openStallPicker(s); return; }
+  if (t === 'out') {                                     // a room only empties if she means it: tap the door twice
+    if (!b.classList.contains('sure')) {
+      b.classList.add('sure'); say('Tap the door again to take ' + uniName(careKey) + ' out of the room.');
+      clearTimeout(outTimer); outTimer = setTimeout(() => b.classList.remove('sure'), 4000); return;
+    }
+    b.classList.remove('sure'); clearTimeout(outTimer);
     const i = careU.t.i, name = uniName(careKey);
-    save.stalls[i] = null; persist(); say(name + ' is off to play in the village!');
+    save.stalls[i] = null; persist(); say(name + "'s room is empty now. " + name + ' is still playing in the village!');
     closeCare(); updateDots(); return;
   }
-  setTool(b.dataset.t);
+  setTool(t);
   if (b.dataset.t === 'brush') careSay('Brush the mane and tail!', 0);
   if (b.dataset.t === 'food') careSay('Pick a yummy snack!', 0);
   if (b.dataset.t === 'bow') careSay('Pick a pretty bow!', 0);
@@ -2177,6 +2239,252 @@ $('#tray').addEventListener('click', e => {
     if (i >= 0) { const p = uniPt(118, 62); sparkleAt(p.x, p.y); addLove(6); careSay('So pretty!', 1500); }
   }
 });
+
+/* ======== Riding ring: outside the stable's right-hand door. Ride a unicorn, or walk it on a lead ======== */
+const OPEN_WORLD = false;                        // the gate at the top of the ring will open onto the big wide world later
+const AW = 160, AH = 100;                        // the ring's map is 160 x 100 units (same scale both ways)
+const RING = {x: 88, y: 56, rx: 62, ry: 36};
+const GATE = {x: 88, y: RING.y - RING.ry};       // in the fence at the top of the ring
+const JUMPS = [{x: 62, y: 74}, {x: 116, y: 40}];
+const RIDE_SPEED = 30, WALK_SPEED = 16;
+const ringN = (x, y) => ((x - RING.x) / RING.rx) ** 2 + ((y - RING.y) / RING.ry) ** 2;
+const arOK = (x, y) => ringN(x, y) <= .86 || (x >= 10.5 && x <= 40 && Math.abs(y - RING.y) <= 4.5);   // inside the ring, or the path to the barn
+const RIDER = `<g class="rider">
+  <ellipse cx="94" cy="98" rx="22" ry="8" fill="#ff7ab8" stroke="#b8245a" stroke-width="2.5"/>
+  <path d="M102,100 L110,128" stroke="#6a4ab0" stroke-width="11" stroke-linecap="round"/><ellipse cx="112" cy="133" rx="8" ry="5" fill="#4a2a7a"/>
+  <path d="M80,100 L84,64 L108,64 L112,100 Z" fill="#ff7ab8" stroke="#b8245a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M104,72 L124,84" stroke="#ffd9b8" stroke-width="7" stroke-linecap="round"/>
+  <g transform="translate(61 18) scale(1.75)">
+    <circle cx="8" cy="18" r="5" fill="#8a4a2a"/><circle cx="32" cy="18" r="5" fill="#8a4a2a"/><circle cx="12" cy="13" r="2" fill="#ff4f8b"/><circle cx="28" cy="13" r="2" fill="#ff4f8b"/>
+    <circle cx="20" cy="16" r="12" fill="#ffd9b8" stroke="#6a3418" stroke-width="1.5"/><path d="M8.5,14 Q12,3 20,4 Q28,3 31.5,14 Q26,9 20,10 Q14,9 8.5,14Z" fill="#8a4a2a"/>
+    <circle cx="15.5" cy="17" r="1.8" fill="#2b1b3d"/><circle cx="24.5" cy="17" r="1.8" fill="#2b1b3d"/><path d="M17,22 Q20,24.5 23,22" stroke="#2b1b3d" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+    <circle cx="12.5" cy="20.5" r="1.8" fill="#ff8aa8" opacity=".6"/><circle cx="27.5" cy="20.5" r="1.8" fill="#ff8aa8" opacity=".6"/></g></g>`;
+sfx.clop = hi => tone(hi ? 1500 : 1100, .035, 'square', .035, 650);
+let ar = null, arRaf = null, arLast = 0, arHeld = null, arPointer = null;
+
+function drawArena() {
+  const rnd = i => ((Math.sin(i * 77.3) + 1) * 5813) % 1, f = v => v.toFixed(1);
+  let s = `<rect width="160" height="100" fill="#6cc05a"/>`;
+  for (let i = 0; i < 90; i++) {                 // grass tufts and flowers outside the ring
+    const x = rnd(i) * 160, y = rnd(i + 99) * 100;
+    if (ringN(x, y) < 1.12 || x < 14 || (Math.abs(x - GATE.x) < 7 && y < GATE.y)) continue;
+    s += i % 3 ? `<path d="M${f(x)},${f(y)} l-.8,-2 M${f(x)},${f(y)} l.8,-2.2" stroke="#4f9a40" stroke-width=".5"/>`
+               : `<circle cx="${f(x)}" cy="${f(y)}" r=".9" fill="${['#fff59a', '#ff9ad5', '#ffffff'][(i / 3) % 3]}"/>`;
+  }
+  const tree = (x, y, r) => `<ellipse cx="${x}" cy="${y + r * .9}" rx="${r}" ry="${r * .35}" fill="#0002"/><rect x="${x - .8}" y="${y}" width="1.6" height="${r}" fill="#8a5030"/>
+    <circle cx="${x - r * .45}" cy="${y - r * .1}" r="${r * .6}" fill="#3f9a3a"/><circle cx="${x + r * .45}" cy="${y}" r="${r * .6}" fill="#3f9a3a"/><circle cx="${x}" cy="${y - r * .5}" r="${r * .65}" fill="#4fb048"/>`;
+  s += tree(150, 8, 5) + tree(156, 72, 4) + tree(138, 94, 4.5) + tree(24, 10, 5) + tree(36, 94, 4);
+  s += `<rect x="${GATE.x - 5}" y="0" width="10" height="${GATE.y}" fill="#d9b877"/>`;                       // path on to the big wide world
+  s += `<rect x="10" y="${RING.y - 5.5}" width="22" height="11" fill="#e3c27e"/>`;                             // path from the barn
+  s += `<ellipse cx="${RING.x}" cy="${RING.y}" rx="${RING.rx}" ry="${RING.ry}" fill="#e9cf94" stroke="#cfae6a" stroke-width="1"/>
+    <ellipse cx="${RING.x}" cy="${RING.y}" rx="${RING.rx - 9}" ry="${RING.ry - 7}" fill="none" stroke="#d9bb7c" stroke-width="6" opacity=".7"/>
+    <g fill="#f3dca8">${star(RING.x, RING.y, 7)}</g>`;
+  /* barn wall with its big open door */
+  s += `<rect x="0" y="26" width="11" height="60" fill="#e0483e" stroke="#7a1c1c" stroke-width=".8"/><path d="M9,26 V86" stroke="#fff" stroke-width="1.4"/>
+    <rect x="6" y="${RING.y - 6}" width="5" height="12" fill="#5a2e15"/>
+    <path d="M11,${RING.y - 6} l4,-3 v-6 l-4,3 Z M11,${RING.y + 6} l4,3 v6 l-4,-3 Z" fill="#e0483e" stroke="#7a1c1c" stroke-width=".6"/>`;
+  /* jumps: striped poles on two little stands */
+  JUMPS.forEach(J => s += `<rect x="${J.x - 7}" y="${J.y - 3.5}" width="1.8" height="4" rx=".5" fill="#2f7fd0"/><rect x="${J.x + 5.2}" y="${J.y - 3.5}" width="1.8" height="4" rx=".5" fill="#2f7fd0"/>
+    <path d="M${J.x - 6},${J.y - 2.4} H${J.x + 6}" stroke="#fff" stroke-width="1.5"/><path d="M${J.x - 6},${J.y - 2.4} H${J.x + 6}" stroke="#ff4d6d" stroke-width="1.5" stroke-dasharray="2 2"/>`);
+  /* the gate in the fence (closed until the big wide world is ready) */
+  const gx = GATE.x, gy = GATE.y;
+  s += `<rect x="${gx - 6.6}" y="${gy - 5}" width="1.8" height="5.4" rx=".5" fill="#8a5030"/><rect x="${gx + 4.8}" y="${gy - 5}" width="1.8" height="5.4" rx=".5" fill="#8a5030"/>`;
+  s += OPEN_WORLD ? `<path d="M${gx - 4.8},${gy - 3.6} l-3,-4 M${gx + 4.8},${gy - 3.6} l3,-4" stroke="#c98b5a" stroke-width="1.6"/>`
+    : `<rect x="${gx - 4.8}" y="${gy - 4}" width="9.6" height="3.4" fill="#c98b5a" stroke="#7a4a2a" stroke-width=".5"/><path d="M${gx - 4.8},${gy - 4} L${gx + 4.8},${gy - .6} M${gx - 4.8},${gy - .6} L${gx + 4.8},${gy - 4}" stroke="#7a4a2a" stroke-width=".6"/>`;
+  $('#arBg').innerHTML = s + arFence(false);
+  $('#arFront').innerHTML = arFence(true);     // the near half of the fence is drawn over the unicorns
+}
+function arFence(front) {
+  let posts = '', segs = [], cur = [];
+  const N = 64;
+  for (let k = 0; k <= N; k++) {
+    const th = k / N * Math.PI * 2, x = RING.x + RING.rx * Math.cos(th), y = RING.y + RING.ry * Math.sin(th), sn = Math.sin(th);
+    const gap = Math.abs(th - Math.PI) < .2 || Math.abs(th - Math.PI * 1.5) < .1;
+    if (gap || (front ? sn < -1e-6 : sn > 1e-6)) { if (cur.length > 1) segs.push(cur); cur = []; continue; }
+    cur.push([x, y]);
+    posts += `<rect x="${(x - .6).toFixed(1)}" y="${(y - 4).toFixed(1)}" width="1.2" height="4.4" rx=".4" fill="#fff" stroke="#9a8a7a" stroke-width=".3"/>`;
+  }
+  if (cur.length > 1) segs.push(cur);
+  const rail = dy => segs.map(p => `<path d="M${p.map(([x, y]) => x.toFixed(1) + ',' + (y - dy).toFixed(1)).join(' L')}" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round"/>`).join('');
+  return `<g>${rail(3.2)}${rail(1.6)}${posts}</g>`;
+}
+const arPlace = (el, x, y) => { el.style.left = (x / AW * 100) + '%'; el.style.top = (y / AH * 100) + '%'; el.style.zIndex = Math.round(y * 10) + 10; };
+function openArena(k, mode) {
+  initAudio(); drawArena();
+  ar = {k: null, mode: null, me: {x: 27, y: RING.y, dir: 1}, u: null, target: null, trail: [], jump: 0, hoofT: 0, sparkT: 0, gateSaid: 0, jumpSaid: 0};
+  const L = $('#arLayer'); L.innerHTML = '';
+  ar.kidEl = document.createElement('div'); ar.kidEl.id = 'arKid'; ar.kidEl.className = 'sprite';
+  ar.kidEl.innerHTML = `<div class="pf"><div class="pb">${KID(false)}</div></div>`; L.append(ar.kidEl);
+  const sign = document.createElement('div'); sign.className = 'arSign'; sign.textContent = OPEN_WORLD ? '🗺️' : '🗺️ 🔒';
+  sign.style.left = (GATE.x / AW * 100) + '%'; sign.style.top = ((GATE.y - 11) / AH * 100) + '%';
+  sign.addEventListener('pointerdown', e => { e.stopPropagation(); initAudio(); gateTalk(true); });
+  L.append(sign);
+  $('#arena').classList.remove('hidden'); sfx.steps();
+  if (k) arJoin(k, mode);
+  else {
+    arButtons();
+    say(save.stalls.some(Boolean) ? 'Welcome to the riding ring! Tap the unicorn button to bring a friend.' : 'Welcome to the riding ring!');
+  }
+  arRender(false, false);
+  if (!arRaf) { arLast = performance.now(); arRaf = requestAnimationFrame(arLoop); }
+}
+function arJoin(k, mode) {
+  if (ar.uEl) ar.uEl.remove();
+  const P = ar.me;
+  ar.k = k; ar.mode = null; ar.trail = []; ar.target = null;
+  ar.u = {x: P.x, y: P.y, dir: P.dir};
+  if (mode !== 'ride' && arOK(P.x - 12 * P.dir, P.y)) ar.u.x = P.x - 12 * P.dir;   // waits just behind her
+  ar.uEl = document.createElement('div'); ar.uEl.className = 'sprite arUni';
+  ar.uEl.innerHTML = `<div class="pf"><div class="pb"></div></div>`;
+  ar.uEl.addEventListener('pointerdown', e => { e.stopPropagation(); initAudio(); tapArUni(); });
+  $('#arLayer').append(ar.uEl);
+  arSetMode(mode, true);
+  sfx.neigh();
+  say(mode === 'ride' ? `Giddy up, ${uniName(k)}!` : `Let's go for a walk, ${uniName(k)}!`);
+}
+function arSetMode(mode, quiet) {
+  const P = ar.me, U = ar.u;
+  if (mode === 'ride' && ar.mode !== 'ride') { P.x = U.x; P.y = U.y; P.dir = U.dir; }            // up she goes
+  if (mode === 'lead' && ar.mode === 'ride') {                                                    // hops down beside
+    if (arOK(U.x + 7 * U.dir, U.y)) P.x = U.x + 7 * U.dir; else if (arOK(U.x - 7 * U.dir, U.y)) P.x = U.x - 7 * U.dir;
+    P.y = U.y; P.dir = U.dir; ar.trail = [];
+  }
+  ar.mode = mode; ar.target = null;
+  ar.uEl.classList.toggle('ride', mode === 'ride');
+  ar.uEl.querySelector('.pb').innerHTML = uniSVG(ar.k, mode === 'ride' ? {rider: RIDER} : {});
+  ar.kidEl.classList.toggle('hidden', mode === 'ride');
+  arButtons(); arRender(false, false);
+  if (!quiet) { sfx.boing(); hop(ar.uEl.querySelector('.pb'), 3); say(mode === 'ride' ? 'Up you go! Giddy up!' : 'Lead on. Walk on!'); }
+}
+function arButtons() {
+  const has = !!(ar && ar.k);
+  $('#arRide').classList.toggle('hidden', !has); $('#arLead').classList.toggle('hidden', !has);
+  $('#arRide').classList.toggle('sel', has && ar.mode === 'ride'); $('#arLead').classList.toggle('sel', has && ar.mode === 'lead');
+}
+function arHeart(x, y, e, size) {
+  const h = document.createElement('div'); h.className = 'heart'; h.textContent = e || rand(['💖', '💛', '💜', '⭐']);
+  h.style.left = (x / AW * 100) + '%'; h.style.top = (y / AH * 100) + '%'; h.style.zIndex = 3000; if (size) h.style.fontSize = size;
+  $('#arLayer').append(h);
+  h.animate([{transform: 'translate(-50%,-100%) scale(.5)', opacity: 1}, {transform: 'translate(-50%,-260%) scale(1.2)', opacity: 0}], {duration: 1000, easing: 'ease-out', fill: 'forwards'});
+  setTimeout(() => h.remove(), 1050);
+}
+function tapArUni() {
+  if (!ar || !ar.k) return;
+  const U = ar.u; sfx.neigh(); arHeart(U.x, U.y - 16); hop(ar.uEl.querySelector('.pb'), 3);
+  say(ar.mode === 'ride' ? rand(['Wheee!', 'Faster, faster!', 'I love riding with you!']) : rand([uniName(ar.k) + '!', 'Good unicorn!', 'Walk on!']));
+}
+function gateTalk(tapped) {
+  const now = Date.now(); if (now - ar.gateSaid < (tapped ? 1500 : 8000)) return;
+  ar.gateSaid = now;
+  if (!OPEN_WORLD) { sfx.nope(); say('This gate goes out to the big wide world, to find more magic things! It will open soon.'); }
+}
+function arJump() {
+  ar.jump = 1;
+  const U = ar.u;
+  ar.uEl.querySelector('.pb').animate([{transform: 'translateY(0)'}, {transform: 'translateY(-7vmin) rotate(-10deg)'}, {transform: 'translateY(0)'}], {duration: 550, easing: 'ease-out'});
+  sfx.boing(); setTimeout(() => sfx.ready(), 250);
+  [0, 120, 240].forEach(d => setTimeout(() => ar && arHeart(U.x + (Math.random() - .5) * 8, U.y - 14, rand(['⭐', '✨', '🌟'])), d));
+  if (Date.now() - ar.jumpSaid > 5000) { ar.jumpSaid = Date.now(); say(rand(['Jump!', 'Wheee! Over we go!', 'What a big jump!'])); }
+}
+function arLoop(t) {
+  const dt = Math.min(.05, (t - arLast) / 1000); arLast = t;
+  const P = ar.me, ride = ar.mode === 'ride', spd = ride ? RIDE_SPEED : WALK_SPEED;
+  if (arHeld) ar.target = [P.x + arHeld[0] * 10, P.y + arHeld[1] * 10];
+  let moved = false;
+  if (ar.target) {
+    const dx = ar.target[0] - P.x, dy = ar.target[1] - P.y, d = Math.hypot(dx, dy);
+    if (d < .8) { if (arPointer === null && !arHeld) ar.target = null; }
+    else {
+      const s = Math.min(spd * dt, d), mx = dx / d * s, my = dy / d * s;
+      if (arOK(P.x + mx, P.y + my)) { P.x += mx; P.y += my; moved = true; }                    // slide along the fence if it's in the way
+      else if (Math.abs(mx) > .01 && arOK(P.x + mx, P.y)) { P.x += mx; moved = true; }
+      else if (Math.abs(my) > .01 && arOK(P.x, P.y + my)) { P.y += my; moved = true; }
+      else if (arPointer === null && !arHeld) ar.target = null;
+      if (Math.abs(dx) > .3) P.dir = dx < 0 ? -1 : 1;
+    }
+  }
+  if (P.x < 12.5) { exitArena(); return; }                                    // walked back in through the barn door
+  if (Math.hypot(P.x - GATE.x, P.y - GATE.y) < 8) gateTalk(false);
+  let uMoving = false;
+  if (ar.k) {
+    const U = ar.u;
+    if (ride) {
+      U.x = P.x; U.y = P.y; U.dir = P.dir;
+      ar.jump -= dt;
+      if (moved && ar.jump <= 0 && JUMPS.some(J => Math.abs(P.x - J.x) < 6 && Math.abs(P.y - J.y) < 2)) arJump();
+      if (moved && (ar.sparkT -= dt) <= 0) { ar.sparkT = .3; arHeart(U.x - 7 * U.dir, U.y - 2, rand(['✨', '💫', '⭐']), '3.5vmin'); }
+    } else {                                                                   // on the lead: follows the way she walked
+      if (moved) { const l = ar.trail[ar.trail.length - 1]; if (!l || Math.hypot(l[0] - P.x, l[1] - P.y) > 1) ar.trail.push([P.x, P.y]); if (ar.trail.length > 300) ar.trail.shift(); }
+      let best = 0, bd = Infinity;
+      ar.trail.forEach((p, i) => { const d = Math.hypot(p[0] - U.x, p[1] - U.y); if (d < bd) { bd = d; best = i; } });
+      if (best) ar.trail.splice(0, best);
+      while (ar.trail.length && Math.hypot(ar.trail[0][0] - U.x, ar.trail[0][1] - U.y) < .5) ar.trail.shift();
+      const far = Math.hypot(P.x - U.x, P.y - U.y);
+      if (far > 13 && ar.trail.length) {
+        const [tx, ty] = ar.trail[0], dx = tx - U.x, dy = ty - U.y, d = Math.hypot(dx, dy), s = Math.min((far > 20 ? 24 : 16) * dt, d);
+        U.x += dx / d * s; U.y += dy / d * s; uMoving = true;
+        if (Math.abs(dx) > .2) U.dir = dx < 0 ? -1 : 1;
+      }
+    }
+  }
+  if ((ride && moved) || uMoving) { if ((ar.hoofT -= dt) <= 0) { ar.hoofT = ride ? .16 : .3; sfx.clop(ar.hoofHi = !ar.hoofHi); } }
+  arRender(moved, uMoving);
+  if (arRaf !== null) arRaf = requestAnimationFrame(arLoop);
+}
+function arRender(moved, uMoving) {
+  const P = ar.me, ride = ar.mode === 'ride';
+  arPlace(ar.kidEl, P.x, P.y); ar.kidEl.querySelector('.pf').style.transform = `scaleX(${P.dir})`; ar.kidEl.classList.toggle('walk', moved && !ride);
+  let rope = '';
+  if (ar.k) {
+    const U = ar.u;
+    arPlace(ar.uEl, U.x, U.y); ar.uEl.querySelector('.pf').style.transform = `scaleX(${U.dir})`; ar.uEl.classList.toggle('walk', ride ? moved : uMoving);
+    if (ar.mode === 'lead') {                                                  // the lead rope, from her hand to the unicorn's chin
+      const hx = P.x + (U.x < P.x ? -1 : 1) * 2.9, hy = P.y - 2.6, cx = U.x + 6 * U.dir, cy = U.y - 7;
+      const d = Math.hypot(hx - cx, hy - cy), sag = Math.max(.5, 5 - d * .3);
+      rope = `<path d="M${hx.toFixed(1)},${hy.toFixed(1)} Q${((hx + cx) / 2).toFixed(1)},${((hy + cy) / 2 + sag).toFixed(1)} ${cx.toFixed(1)},${cy.toFixed(1)}" fill="none" stroke="#b8245a" stroke-width="1.1" stroke-linecap="round"/>`;
+    }
+  }
+  $('#arRope').innerHTML = rope;
+}
+function exitArena() {
+  cancelAnimationFrame(arRaf); arRaf = null; arHeld = null; arPointer = null;
+  const k = ar && ar.k; ar = null;
+  $('#arena').classList.add('hidden'); sfx.steps();
+  if (k) say(uniName(k) + ' is back in the stable!');
+  resumeStable();
+}
+function openArenaPicker() {
+  pickArena = true; pickStall = null; pickPlace = null;
+  const list = save.stalls.filter((st, i) => st && isOpen(STALLS[i])).map(st => st.k);
+  $('#pickTitle').innerHTML = '🏇 🦄❓';
+  $('#pickGrid').innerHTML = list.map(k => { const [a, b] = splitKey(k); return `<div class="cell" data-a="${a}" data-b="${b}">${uniSVG(k)}<div class="nm">${uniName(k)}</div></div>`; }).join('');
+  $('#pickEmpty').classList.toggle('hidden', list.length > 0);
+  openScreen('#picker'); $('#pickGrid').scrollTop = 0;
+  say(list.length ? 'Who is coming out to play?' : 'Give a unicorn a room in the stable first!');
+}
+const arPt = e => { const R = $('#arMap').getBoundingClientRect(); return [(e.clientX - R.left) / R.width * AW, (e.clientY - R.top) / R.height * AH]; };
+$('#arMap').addEventListener('pointerdown', e => {
+  if (!ar) return;
+  initAudio();
+  const [x, y] = arPt(e);
+  if (Math.hypot(x - GATE.x, y - GATE.y) < 9) gateTalk(true);
+  arPointer = e.pointerId; try { $('#arMap').setPointerCapture(e.pointerId); } catch (_) {}
+  ar.target = [x, y];
+  const m = document.createElement('div'); m.className = 'tapMark'; m.style.width = '5%'; m.style.height = '8%';
+  m.style.left = (x / AW * 100) + '%'; m.style.top = (y / AH * 100) + '%'; m.style.zIndex = 2500;
+  $('#arLayer').append(m); setTimeout(() => m.remove(), 520);
+});
+$('#arMap').addEventListener('pointermove', e => { if (ar && arPointer === e.pointerId) ar.target = arPt(e); });
+['pointerup', 'pointercancel'].forEach(ev => $('#arMap').addEventListener(ev, e => { if (arPointer === e.pointerId) arPointer = null; }));
+document.querySelectorAll('#arPad button').forEach(b => {
+  const d = b.dataset.d.split(',').map(Number);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); initAudio(); arHeld = d; });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, () => { if (arHeld === d) { arHeld = null; if (ar) ar.target = null; } }));
+});
+$('#arBack').addEventListener('click', () => { sfx.tap(); exitArena(); });
+$('#arRide').addEventListener('click', () => { if (ar && ar.k && ar.mode !== 'ride') arSetMode('ride'); });
+$('#arLead').addEventListener('click', () => { if (ar && ar.k && ar.mode !== 'lead') arSetMode('lead'); });
+$('#arPick').addEventListener('click', () => { sfx.tap(); openArenaPicker(); });
 
 /* ---- Red dots + exploration timer ---- */
 function updateDots() {

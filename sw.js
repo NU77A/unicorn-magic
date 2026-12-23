@@ -1,7 +1,7 @@
 // Keeps Unicorn Magic working with no internet.
 // The game is served from the tablet's own copy; when online, a fresh copy is fetched
 // quietly in the background and used the next time the game is opened.
-const CACHE = 'unicorn-magic-v1';
+const CACHE = 'unicorn-magic-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -20,7 +20,8 @@ self.addEventListener('fetch', e => {
   e.respondWith(caches.open(CACHE).then(async cache => {
     const key = req.mode === 'navigate' ? './index.html' : req;
     const cached = await cache.match(key, {ignoreSearch: true});
-    const fresh = fetch(req).then(res => {
+    // no-cache: always ask the server for the newest copy, so updates pushed to GitHub arrive on the next online visit
+    const fresh = fetch(req.mode === 'navigate' ? req.url : req, {cache: 'no-cache'}).then(res => {
       if (res.ok) cache.put(key, res.clone());
       return res;
     }).catch(() => null);
